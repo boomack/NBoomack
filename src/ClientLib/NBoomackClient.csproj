@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <Version>0.5.0</Version>
+    <Authors>Tobias Kiertscher</Authors>
+    <Product>Boomack</Product>
+    <Description>.NET Client Library for Boomack</Description>
+    <PackageProjectUrl>https://boomack.com</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/boomack/NBoomack.git</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <Copyright>MIT</Copyright>
+    <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+    <RootNamespace>Boomack</RootNamespace>
+    <AssemblyName>NBoomackClient</AssemblyName>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
+    <OutputPath>../bin</OutputPath>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
+    <OutputPath>../bin</OutputPath>
+    <WarningLevel>0</WarningLevel>
+  </PropertyGroup>
+
+</Project>
