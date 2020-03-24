@@ -2,6 +2,7 @@
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Net.Http;
 using System.Text;
@@ -21,7 +22,10 @@ namespace Boomack.Client
             NullValueHandling = NullValueHandling.Ignore,
             ContractResolver = new DefaultContractResolver
             {
-                NamingStrategy = new CamelCaseNamingStrategy(),
+                NamingStrategy = new CamelCaseNamingStrategy
+                {
+                    OverrideSpecifiedNames = true,
+                },
             },
         };
 
@@ -103,12 +107,13 @@ namespace Boomack.Client
                 new ResponseStats(TimeSpan.Zero, responseTime, transmissionTime));
         }
 
-        public async Task<IdListResponse> GetPanelIds() => new IdListResponse(await GetRequest("panels"));
+        public async Task<IdListResponse> GetPanelIds()
+            => new IdListResponse(await GetRequest("panels"));
 
         public async Task<ApiResponse> GetPanel(string id)
             => await GetRequest($"panels/{id}/layout");
 
-        public async Task<ApiResponse> CreatePanel(string id, PanelLayout layout)
+        public async Task<ApiResponse> AddPanel(string id, PanelLayout layout)
             => await PostRequest($"panels/{id}/layout", layout);
 
         public async Task<ApiResponse> SwitchLayout(string id, PanelLayout layout)
@@ -117,8 +122,34 @@ namespace Boomack.Client
         public async Task<ApiResponse> DeletePanel(string id)
             => await DeleteRequest($"panels/{id}");
 
-        public async Task<IdListResponse> GetOptionSetIds() => new IdListResponse(await GetRequest("options-sets"));
+        public async Task<IdListResponse> GetOptionSetIds()
+            => new IdListResponse(await GetRequest("options-sets"));
 
-        public async Task<IdListResponse> GetActionIds() => new IdListResponse(await GetRequest("actions"));
+        public async Task<ApiResponse> GetOptionSet(string id)
+            => await GetRequest($"option-sets/{id}");
+
+        public async Task<ApiResponse> AddOptionSet(string id, IDictionary<string, object> options)
+            => await PostRequest($"option-sets/{id}", options);
+
+        public async Task<ApiResponse> UpdateOptionSet(string id, IDictionary<string, object> options)
+            => await PostRequest($"option-sets/{id}", options);
+
+        public async Task<ApiResponse> DeleteOptionSet(string id)
+            => await DeleteRequest($"options-sets/{id}");
+
+        public async Task<IdListResponse> GetActionIds()
+            => new IdListResponse(await GetRequest("actions"));
+
+        public async Task<ApiResponse> GetAction(string id)
+            => await GetRequest($"actions/{id}");
+
+        public async Task<ApiResponse> AddAction(string id, Action action)
+            => await PostRequest($"actions/{id}", action);
+
+        public async Task<ApiResponse> UpdateAction(string id, Action action)
+            => await PostRequest($"actions/{id}", action);
+
+        public async Task<ApiResponse> DeleteAction(string id)
+            => await DeleteRequest($"actions/{id}");
     }
 }
