@@ -2,17 +2,17 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace Boomack
+namespace Boomack.Client
 {
     public class ClientConfiguration
     {
-        public static readonly Uri DEFAULT_SERVER_URL = new Uri("http://localhost:3000/");
+        private static readonly Uri DEFAULT_SERVER_URL = new Uri("http://127.0.0.1:3000/");
 
-        public const ResponseFormat DEFAULT_RESPONSE_FORMAT = ResponseFormat.JSON;
+        private const ResponseFormat DEFAULT_RESPONSE_FORMAT = ResponseFormat.JSON;
 
-        public const int DEFAULT_REQUEST_TIMEOUT = 10000;
+        private static readonly TimeSpan DEFAULT_REQUEST_TIMEOUT = new TimeSpan(0, 0, 10);
 
-        public const string DEFAULT_TOKEN = null;
+        private const string DEFAULT_TOKEN = null;
 
         public Uri ServerUrl { get; }
 
@@ -32,13 +32,13 @@ namespace Boomack
             }
         }
 
-        public int RequestTimeout { get; }
+        public TimeSpan RequestTimeout { get; }
 
         public string Token { get; }
 
         public ClientConfiguration(Uri serverUrl,
             ResponseFormat responseFormat,
-            int requestTimeout, string token)
+            TimeSpan requestTimeout, string token)
         {
             ServerUrl = serverUrl;
             ResponseFormat = responseFormat;
@@ -46,7 +46,7 @@ namespace Boomack
             Token = token;
         }
 
-        public ClientConfigurationBuilder Builder { get => new ClientConfigurationBuilder(); }
+        public static ClientConfigurationBuilder Builder { get => new ClientConfigurationBuilder(); }
 
         public class ClientConfigurationBuilder
         {
@@ -54,7 +54,7 @@ namespace Boomack
 
             private ResponseFormat? responseFormat;
 
-            private int? requestTimeout;
+            private TimeSpan? requestTimeout;
 
             private string token;
 
@@ -62,7 +62,7 @@ namespace Boomack
 
             public ClientConfigurationBuilder For(Uri serverUrl)
             {
-                if (serverUrl != null)
+                if (serverUrl == null)
                     throw new ArgumentNullException(nameof(serverUrl));
                 if (serverUrl.Scheme != "http" && serverUrl.Scheme != "https")
                     throw new ArgumentException("The server URL must use the HTTP or HTTPS protocol.", nameof(serverUrl));
@@ -76,9 +76,9 @@ namespace Boomack
                 return this;
             }
 
-            public ClientConfigurationBuilder WithRequestTimeout(int timeout)
+            public ClientConfigurationBuilder WithRequestTimeout(TimeSpan timeout)
             {
-                if (timeout < 0) throw new ArgumentOutOfRangeException("The timeout must be greater or equal zero.");
+                if (timeout < TimeSpan.Zero) throw new ArgumentOutOfRangeException("The timeout must be greater or equal zero.");
                 this.requestTimeout = timeout;
                 return this;
             }
