@@ -1,0 +1,57 @@
+﻿using Boomack.Client;
+using Boomack.Client.Model;
+using System;
+using System.Collections.Generic;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Boomack.Tests
+{
+    class PanelTests : TestBase
+    {
+        public PanelTests(BoomackClient boomack) : base(boomack)
+        {
+        }
+
+        public async Task ListPanels() => Print("Panel",
+            await boomack.GetPanelIds());
+
+        public async Task GetPanel() => Print("Get Panel",
+            await boomack.GetPanel("test"));
+
+        public async Task ResetDefaultPanel() => Print("Reset Default",
+            await boomack.SwitchLayout("default", new PanelLayout
+            {
+                Grid = new GridLayout { },
+                Slots = new Dictionary<string, Slot> { { "main", new GridSlot { } } },
+            }));
+
+        public async Task ChangeLayoutOnDefaultPanel() => Print("Change Panel Layout",
+            await boomack.SwitchLayout("default", new PanelLayout
+            {
+                Grid = new GridLayout { Rows = 2 },
+                Slots = new Dictionary<string, Slot>{
+                    { "a", new GridSlot { Border = false } },
+                    { "b", new GridSlot { Row = 1 } },
+                },
+            }));
+
+        public async Task CreatePanel() => Print("Create Panel",
+            await boomack.SwitchLayout("test", new PanelLayout
+            {
+                Grid = new GridLayout
+                {
+                    Rows = 3,
+                    Columns = 2,
+                },
+                Slots = new Dictionary<string, Slot>{
+                    { "headline", new GridSlot { Toolbar = false, Border = false, ColumnSpan = 2 } },
+                    { "left", new GridSlot { Row = 1, Column = 0, RowSpan = 2 } },
+                    { "right", new GridSlot { Row = 1, Column = 1, RowSpan = 2 } },
+                },
+            }));
+
+        public async Task DeletePanel() => Print("Delete Panel",
+            await boomack.DeletePanel("test"));
+    }
+}
