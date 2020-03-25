@@ -58,7 +58,9 @@ namespace Boomack.Client
 
             private string token;
 
-            public ClientConfigurationBuilder For(string serverUrl) =>  For(new Uri(serverUrl));
+            public ClientConfigurationBuilder For(string host, ushort port) => For($"http://{host}:{port}");
+
+            public ClientConfigurationBuilder For(string serverUrl) => For(new Uri(serverUrl));
 
             public ClientConfigurationBuilder For(Uri serverUrl)
             {
