@@ -8,16 +8,20 @@ namespace Boomack.Client
 {
     public class IdListResponse : ApiResponse, IReadOnlyCollection<string>
     {
-        private readonly string[] ids;
+        private readonly List<string> ids;
 
-        public IdListResponse(ApiResponse response) 
+        internal IdListResponse(ApiResponse response) 
             : base(response.StatusCode, response.Content, response.Stats)
         {
-            ids = (response.Content ?? string.Empty).Trim().Split('\n');
-            for (int i = 0; i < ids.Length; i++) ids[i] = ids[i].Trim();
+            ids = new List<string>();
+            var candidates = (response.Content ?? string.Empty).Trim().Split('\n');
+            foreach (var candidate in candidates)
+            {
+                if (!string.IsNullOrWhiteSpace(candidate)) ids.Add(candidate);
+            }
         }
 
-        public int Count => ids.Length;
+        public int Count => ids.Count;
 
         public IEnumerator<string> GetEnumerator()
         {

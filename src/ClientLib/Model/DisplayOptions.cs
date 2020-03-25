@@ -6,6 +6,14 @@ namespace Boomack.Client.Model
 {
     public class DisplayOptions : Dictionary<string, object>
     {
+        public DisplayOptions()
+        {
+        }
+
+        public DisplayOptions(IDictionary<string, object> source) : base(source)
+        {
+        }
+
         private T GetTyped<T>(string key, T def)
             => TryGetValue(key, out object value) ? (T)value : def;
 

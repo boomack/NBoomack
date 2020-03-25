@@ -15,7 +15,7 @@ namespace Boomack.Client
 
         public ResponseStats Stats { get; }
 
-        public ApiResponse(HttpStatusCode statusCode, string content,
+        internal ApiResponse(HttpStatusCode statusCode, string content,
             ResponseStats stats)
         {
             StatusCode = statusCode;

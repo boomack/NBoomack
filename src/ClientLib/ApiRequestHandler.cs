@@ -19,9 +19,12 @@ namespace Boomack.Client
 
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
-            request.Headers.Accept.Clear();
-            request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue(config.ResponseMimeType));
-            if (config.Token != null) {
+            if (request.Headers.Accept.Count == 0)
+            {
+                request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue(config.ResponseMimeType));
+            }
+            if (config.Token != null)
+            {
                 request.Headers.Authorization = new AuthenticationHeaderValue("Token", config.Token);
             }
             return base.SendAsync(request, cancellationToken);

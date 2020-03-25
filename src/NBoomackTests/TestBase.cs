@@ -1,4 +1,5 @@
 ﻿using Boomack.Client;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -45,7 +46,37 @@ namespace Boomack.Tests
                 Console.WriteLine($"# {action} failed [{(int)response.StatusCode}]:");
             PrintStats(response.Stats);
             if (response.StatusCode != System.Net.HttpStatusCode.NoContent)
+                PrintContent(response);
+        }
+
+        private void PrintContent(ApiResponse response)
+        {
+            if (response is PanelLayoutResponse panelResponse)
+                PrintObject(panelResponse.PanelLayout);
+            else if (response is DisplayOptionsResponse optionsResponse)
+                PrintObject(optionsResponse.DisplayOptions);
+            else if (response is BoomActionResponse actionResponse)
+                PrintObject(actionResponse.Action);
+            else
                 Console.WriteLine(response.Content);
+        }
+
+        private void PrintObject(object o)
+        {
+            if (o == null)
+            {
+                Console.WriteLine("NULL");
+            }
+            else
+            {
+                var jsonSettings = new JsonSerializerSettings
+                {
+                    Formatting = Formatting.Indented,
+                };
+                Console.WriteLine($"==== BEGIN OBJECT <{o.GetType().Name}> ====");
+                Console.WriteLine(JsonConvert.SerializeObject(o, jsonSettings));
+                Console.WriteLine("==== END OBJECT ====");
+            }
         }
     }
 }

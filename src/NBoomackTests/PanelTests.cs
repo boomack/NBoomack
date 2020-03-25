@@ -16,6 +16,9 @@ namespace Boomack.Tests
         public async Task ListPanels() => Print("Panel",
             await boomack.GetPanelIds());
 
+        public async Task GetPanelRaw() => Print("Get Panel Raw",
+            await boomack.GetPanelRaw("test"));
+
         public async Task GetPanel() => Print("Get Panel",
             await boomack.GetPanel("test"));
 
@@ -36,8 +39,8 @@ namespace Boomack.Tests
                 },
             }));
 
-        public async Task CreatePanel() => Print("Create Panel",
-            await boomack.SwitchLayout("test", new GridPanelLayout
+        public async Task AddPanel() => Print("Add Panel",
+            await boomack.AddPanel("test", new GridPanelLayout
             {
                 Grid = new GridLayout
                 {

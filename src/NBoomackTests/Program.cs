@@ -1,4 +1,5 @@
 ﻿using Boomack.Client;
+using Boomack.Client.Model;
 using System;
 using System.Threading.Tasks;
 
@@ -8,22 +9,42 @@ namespace Boomack.Tests
     {
         static void Main(string[] args)
         {
+            Run().Wait();
+        }
+
+        static async Task Run()
+        {
             var boomack = new BoomackClient(ClientConfiguration.Builder
                 .With(ResponseFormat.Text)
                 .Build());
-            Run(boomack).Wait();
-        }
 
-        static async Task Run(BoomackClient boomack)
-        {
             var panelTests = new PanelTests(boomack);
             await panelTests.ResetDefaultPanel();
             await panelTests.ChangeLayoutOnDefaultPanel();
-            await panelTests.CreatePanel();
+            await panelTests.AddPanel();
             await panelTests.ListPanels();
+            await panelTests.GetPanelRaw();
             await panelTests.GetPanel();
             await panelTests.DeletePanel();
             await panelTests.ListPanels();
+
+            var optionSetTests = new OptionSetTests(boomack);
+            await optionSetTests.AddOptionSet();
+            await optionSetTests.ListOptionSets();
+            await optionSetTests.GetOptionSetRaw();
+            await optionSetTests.UpdateOptionSet();
+            await optionSetTests.GetOptionSet();
+            await optionSetTests.DeleteOptionSet();
+            await optionSetTests.ListOptionSets();
+
+            var actionTests = new BoomActionTests(boomack);
+            await actionTests.AddAction();
+            await actionTests.ListActions();
+            await actionTests.GetActionRaw();
+            await actionTests.UpdateAction();
+            await actionTests.GetAction();
+            await actionTests.DeleteAction();
+            await actionTests.ListActions();
         }
     }
 }
