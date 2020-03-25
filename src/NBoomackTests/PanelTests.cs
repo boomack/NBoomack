@@ -20,31 +20,31 @@ namespace Boomack.Tests
             await boomack.GetPanel("test"));
 
         public async Task ResetDefaultPanel() => Print("Reset Default",
-            await boomack.SwitchLayout("default", new PanelLayout
+            await boomack.SwitchLayout("default", new GridPanelLayout
             {
                 Grid = new GridLayout { },
-                Slots = new Dictionary<string, Slot> { { "main", new GridSlot { } } },
+                Slots = new Dictionary<string, GridSlot> { { "main", new GridSlot { } } },
             }));
 
         public async Task ChangeLayoutOnDefaultPanel() => Print("Change Panel Layout",
-            await boomack.SwitchLayout("default", new PanelLayout
+            await boomack.SwitchLayout("default", new GridPanelLayout
             {
                 Grid = new GridLayout { Rows = 2 },
-                Slots = new Dictionary<string, Slot>{
+                Slots = new Dictionary<string, GridSlot>{
                     { "a", new GridSlot { Border = false } },
                     { "b", new GridSlot { Row = 1 } },
                 },
             }));
 
         public async Task CreatePanel() => Print("Create Panel",
-            await boomack.SwitchLayout("test", new PanelLayout
+            await boomack.SwitchLayout("test", new GridPanelLayout
             {
                 Grid = new GridLayout
                 {
                     Rows = 3,
                     Columns = 2,
                 },
-                Slots = new Dictionary<string, Slot>{
+                Slots = new Dictionary<string, GridSlot>{
                     { "headline", new GridSlot { Toolbar = false, Border = false, ColumnSpan = 2 } },
                     { "left", new GridSlot { Row = 1, Column = 0, RowSpan = 2 } },
                     { "right", new GridSlot { Row = 1, Column = 1, RowSpan = 2 } },
