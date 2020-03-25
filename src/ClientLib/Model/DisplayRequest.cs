@@ -1,0 +1,34 @@
+﻿using Newtonsoft.Json;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+
+namespace Boomack.Client.Model
+{
+    public class DisplayRequest
+    {
+        public string Panel { get; set; }
+
+        public string Slot { get; set; }
+
+        public string Type { get; set; }
+
+        public string Text { get; set; }
+
+        [JsonIgnore]
+        public byte[] Data { get; set; }
+
+        [JsonProperty("Data")]
+        public string DataAsBase64 => Data != null
+            ? Convert.ToBase64String(Data, Base64FormattingOptions.None)
+            : null;
+
+        public Uri Src { get; set; }
+
+        public IList<object> Options { get; set; }
+
+        public static DisplayRequestBuilder Builder => new DisplayRequestBuilder();
+
+    }
+}

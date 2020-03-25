@@ -41,7 +41,7 @@ namespace Boomack.Client.Model
         [JsonIgnore]
         public ShellActionPayloadMode Payload { get; set; }
 
-        [JsonProperty("payload")]
+        [JsonProperty("Payload")]
         public string PayloadString
         {
             get

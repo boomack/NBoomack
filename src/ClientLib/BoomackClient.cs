@@ -127,6 +127,9 @@ namespace Boomack.Client
                 new ResponseStats(TimeSpan.Zero, responseTime, transmissionTime));
         }
 
+        public async Task<ApiResponse> Display(DisplayRequest request)
+            => await PostJsonRequest("display", request);
+
         public async Task<IdListResponse> GetPanelIds()
             => new IdListResponse(await GetRequest("panels"));
 

@@ -28,6 +28,11 @@ namespace Boomack.Tests
             await panelTests.DeletePanel();
             await panelTests.ListPanels();
 
+            var displayTests = new DisplayTests(boomack);
+            await displayTests.DisplayText();
+            await displayTests.DisplayTextViaBlob();
+            await displayTests.DisplayHtml();
+
             var optionSetTests = new OptionSetTests(boomack);
             await optionSetTests.AddOptionSet();
             await optionSetTests.ListOptionSets();
