@@ -1,16 +1,15 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Net;
 using System.Text;
 
-namespace Boomack.Client
+namespace Boomack.Client.Responses
 {
     public class IdListResponse : ApiResponse, IReadOnlyCollection<string>
     {
         private readonly List<string> ids;
 
-        internal IdListResponse(ApiResponse response) 
+        internal IdListResponse(ApiResponse response)
             : base(response.StatusCode, response.Content, response.Stats)
         {
             ids = new List<string>();

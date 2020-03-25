@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Net;
 using System.Text;
 
-namespace Boomack.Client
+namespace Boomack.Client.Responses
 {
     public class ApiResponse
     {

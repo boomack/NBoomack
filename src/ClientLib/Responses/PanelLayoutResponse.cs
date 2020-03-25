@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 
-namespace Boomack.Client
+namespace Boomack.Client.Responses
 {
     public class PanelLayoutResponse : ApiResponse
     {

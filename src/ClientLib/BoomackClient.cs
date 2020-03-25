@@ -1,4 +1,5 @@
 ﻿using Boomack.Client.Model;
+using Boomack.Client.Responses;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
 using System;

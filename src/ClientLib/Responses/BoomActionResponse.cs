@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace Boomack.Client
+namespace Boomack.Client.Responses
 {
     public class BoomActionResponse : ApiResponse
     {
@@ -18,7 +18,7 @@ namespace Boomack.Client
                 Action = Deserialize(response.Content, jsonSettings);
             }
         }
-        
+
         private static BoomAction Deserialize(string json, JsonSerializerSettings jsonSettings)
         {
             var type = DetectType(json, jsonSettings);

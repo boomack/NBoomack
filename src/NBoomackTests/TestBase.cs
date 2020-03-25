@@ -1,4 +1,5 @@
 ﻿using Boomack.Client;
+using Boomack.Client.Responses;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
