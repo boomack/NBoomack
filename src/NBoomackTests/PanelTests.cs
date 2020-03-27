@@ -32,10 +32,13 @@ namespace Boomack.Tests
         public async Task ChangeLayoutOnDefaultPanel() => Print("Change Panel Layout",
             await boomack.SwitchLayout("default", new GridPanelLayout
             {
-                Grid = new GridLayout { Rows = 2 },
+                Grid = new GridLayout { Rows = 5, Columns = 2 },
+                DefaultSlot = "main",
                 Slots = new Dictionary<string, GridSlot>{
-                    { "a", new GridSlot { Border = false } },
-                    { "b", new GridSlot { Row = 1 } },
+                    { "head", new GridSlot { Row = 0, Border = false, Toolbar = false } },
+                    { "main", new GridSlot { Row = 1, RowSpan = 2, ColumnSpan = 2, History = 19 } },
+                    { "left", new GridSlot { Row = 3, RowSpan = 2, Column = 0, History = 9 } },
+                    { "right", new GridSlot { Row = 3, RowSpan = 2, Column = 1, History = 9 } },
                 },
             }));
 

@@ -27,7 +27,7 @@ namespace Boomack.Tests
             {
                 Transformation = "highlight",
                 Syntax = "json",
-                Align = Align.BottomLeft,
+                Align = Alignment.BottomLeft,
             }));
 
         public async Task UpdateOptionSet() => Print("Update Option-Set",

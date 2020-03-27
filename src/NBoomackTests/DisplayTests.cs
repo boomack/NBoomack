@@ -2,6 +2,7 @@
 using Boomack.Client.Model;
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -19,14 +20,85 @@ namespace Boomack.Tests
                 .Build()));
         public async Task DisplayHtml() => Print("Display HTML",
             await boomack.Display(DisplayRequest.Builder
-                .Target(slot: "b")
+                .Target(slot: "head")
                 .Html("<h1>Headline</h1><ol><li>HTML &check;</li><li>Working &check;</li></ol>")
                 .Build()));
 
         public async Task DisplayTextViaBlob() => Print("Display Text via BLOB",
             await boomack.Display(DisplayRequest.Builder
                 .Blob(Encoding.Unicode.GetBytes("This 📄 was 📤 via a BASE64 🎛 BLOB."), "text/plain; charset=utf16le")
+                .WithOptions(new DisplayOptions { Align = Alignment.MiddleCenter })
                 .Build()));
 
+        public async Task DisplayRandomImageBlob() => Print("Display Image",
+            await boomack.Display(DisplayRequest.Builder
+                .Target(slot: "left")
+                .WithTitle("embeded image")
+                .ImageBlob(new Size(512, 512), PaintBoxes)
+                .WithOptions(new DisplayOptions { Cache = CacheMode.Embed })
+                .Build()));
+
+        public async Task DisplayRandomStreamedImage() => Print("Display streamed Image",
+            await boomack.Display(DisplayRequest.Builder
+                .Target(slot: "right")
+                .WithTitle("streamed image")
+                .ImageStream(new Size(512, 512), PaintLines)
+                .WithOptions(new DisplayOptions { Cache = CacheMode.Memory })
+                .Build()));
+
+        private void PaintLines(Graphics g, Size s)
+        {
+            var rand = new Random();
+            var pens = new Pen[10];
+            for (var i = 0; i < pens.Length; i++)
+            {
+                pens[i] = new Pen(
+                    Color.FromArgb(
+                        rand.Next(256), 
+                        rand.Next(256),
+                        rand.Next(256),
+                        rand.Next(256)),
+                    (float)(rand.NextDouble() * 10));
+            }
+            for (var i = 0; i < 512; i++)
+            {
+                g.DrawLine(pens[rand.Next(pens.Length)],
+                    rand.Next(s.Width), rand.Next(s.Height),
+                    rand.Next(s.Width), rand.Next(s.Height));
+            }
+            for (var i = 0; i < pens.Length; i++)
+            {
+                pens[i].Dispose();
+            }
+        }
+
+        private void PaintBoxes(Graphics g, Size s)
+        {
+            var rand = new Random();
+            var brushes = new Brush[10];
+            for (var i = 0; i < brushes.Length; i++)
+            {
+                brushes[i] = new SolidBrush(
+                    Color.FromArgb(
+                        rand.Next(256),
+                        rand.Next(256),
+                        rand.Next(256),
+                        rand.Next(256)));
+            }
+            for (var i = 0; i < 512; i++)
+            {
+                var w = rand.Next(s.Width / 2);
+                var h = rand.Next(s.Height / 2);
+                var x = rand.Next(s.Width - w);
+                var y = rand.Next(s.Height - h);
+                g.FillRectangle(
+                    brushes[rand.Next(brushes.Length)],
+                    x, y, w, h);
+            }
+            for (var i = 0; i < brushes.Length; i++)
+            {
+                brushes[i].Dispose();
+            }
+        }
     }
 }
