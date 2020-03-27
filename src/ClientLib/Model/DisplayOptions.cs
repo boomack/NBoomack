@@ -35,22 +35,31 @@ namespace Boomack.Client.Model
             set => this["iframe"] = value;
         }
 
-        public CacheMode Cache
+        public CacheMode? Cache
         {
             get
             {
                 var value = GetTyped<string>("cache", null);
-                if (value == null) return CacheMode.Auto;
+                if (value == null) return null;
                 switch (value)
                 {
+                    case "auto": return CacheMode.Auto;
+                    case "embed": return CacheMode.Embed;
                     case "memory": return CacheMode.Memory;
                     case "file": return CacheMode.File;
-                    default: return CacheMode.None;
+                    case "none": return CacheMode.None;
+                    default: return null;
                 }
             }
             set {
                 switch (value)
                 {
+                    case CacheMode.Auto:
+                        this["cache"] = "auto";
+                        break;
+                    case CacheMode.Embed:
+                        this["cache"] = "embed";
+                        break;
                     case CacheMode.Memory:
                         this["cache"] = "memory";
                         break;
@@ -67,29 +76,24 @@ namespace Boomack.Client.Model
             }
         }
 
-        public bool? Embed
-        {
-            get => GetTyped<bool?>("embed", null);
-            set => this["embed"] = value;
-        }
-
         public string Renderer
         {
             get => GetTyped<string>("renderer", null);
             set => this["renderer"] = value;
         }
 
-        public ExtensionMode Extension
+        public ExtensionMode? Extension
         {
             get
             {
                 var value = GetTyped<string>("extension", null);
-                if (value == null) return ExtensionMode.None;
+                if (value == null) return null;
                 switch (value)
                 {
                     case "begin": return ExtensionMode.Begin;
                     case "end": return ExtensionMode.End;
-                    default: return ExtensionMode.None;
+                    case "no": return ExtensionMode.No;
+                    default: return null;
                 }
             }
             set
@@ -102,6 +106,9 @@ namespace Boomack.Client.Model
                     case ExtensionMode.End:
                         this["extension"] = "end";
                         break;
+                    case ExtensionMode.No:
+                        this["extension"] = "no";
+                        break;
                     default:
                         Remove("extension");
                         break;
@@ -111,29 +118,37 @@ namespace Boomack.Client.Model
 
         public string[] Requires
         {
-            get => GetTyped<string[]>("requires", Array.Empty<string>());
+            get => GetTyped("requires", Array.Empty<string>());
             set => this["requires"] = value;
         }
 
-        public ScaleMode Scale
+        public ScaleMode? Scale
         {
             get
             {
                 var value = GetTyped<string>("scale", null);
-                if (value == null) return ScaleMode.None;
+                if (value == null) return null;
                 switch (value)
                 {
+                    case "none": return ScaleMode.None;
+                    case "auto": return ScaleMode.Auto;
                     case "cover": return ScaleMode.Cover;
                     case "fill": return ScaleMode.Fill;
                     case "contain": return ScaleMode.Contain;
                     case "scale-down": return ScaleMode.ScaleDown;
-                    default: return ScaleMode.None;
+                    default: return null;
                 }
             }
             set
             {
                 switch (value)
                 {
+                    case ScaleMode.None:
+                        this["scale"] = "none";
+                        break;
+                    case ScaleMode.Auto:
+                        this["scale"] = "auto";
+                        break;
                     case ScaleMode.Cover:
                         this["scale"] = "cover";
                         break;
@@ -153,55 +168,55 @@ namespace Boomack.Client.Model
             }
         }
 
-        public Align Align
+        public Alignment? Align
         {
             get
             {
                 var value = GetTyped<string>("align", null);
-                if (value == null) return Align.None;
+                if (value == null) return null;
                 switch (value)
                 {
-                    case "top left": return Align.TopLeft;
-                    case "top center": return Align.TopCenter;
-                    case "top right": return Align.TopRight;
-                    case "middle left": return Align.MiddleLeft;
-                    case "middle center": return Align.MiddleCenter;
-                    case "middle right": return Align.MiddleRight;
-                    case "bottom left": return Align.BottomLeft;
-                    case "bottom center": return Align.BottomCenter;
-                    case "bottom right": return Align.BottomRight;
-                    default: return Align.None;
+                    case "top left": return Alignment.TopLeft;
+                    case "top center": return Alignment.TopCenter;
+                    case "top right": return Alignment.TopRight;
+                    case "middle left": return Alignment.MiddleLeft;
+                    case "middle center": return Alignment.MiddleCenter;
+                    case "middle right": return Alignment.MiddleRight;
+                    case "bottom left": return Alignment.BottomLeft;
+                    case "bottom center": return Alignment.BottomCenter;
+                    case "bottom right": return Alignment.BottomRight;
+                    default: return null;
                 }
             }
             set
             {
                 switch (value)
                 {
-                    case Align.TopLeft:
+                    case Alignment.TopLeft:
                         this["align"] = "top left";
                         break;
-                    case Align.TopCenter:
+                    case Alignment.TopCenter:
                         this["align"] = "top center";
                         break;
-                    case Align.TopRight:
+                    case Alignment.TopRight:
                         this["align"] = "top right";
                         break;
-                    case Align.MiddleLeft:
+                    case Alignment.MiddleLeft:
                         this["align"] = "middle left";
                         break;
-                    case Align.MiddleCenter:
+                    case Alignment.MiddleCenter:
                         this["align"] = "middle center";
                         break;
-                    case Align.MiddleRight:
+                    case Alignment.MiddleRight:
                         this["align"] = "middle right";
                         break;
-                    case Align.BottomLeft:
+                    case Alignment.BottomLeft:
                         this["align"] = "bottom left";
                         break;
-                    case Align.BottomCenter:
+                    case Alignment.BottomCenter:
                         this["align"] = "bottom center";
                         break;
-                    case Align.BottomRight:
+                    case Alignment.BottomRight:
                         this["align"] = "bottom right";
                         break;
                     default:
@@ -228,6 +243,7 @@ namespace Boomack.Client.Model
     public enum CacheMode
     {
         Auto,
+        Embed,
         Memory,
         File,
         None,
@@ -237,21 +253,21 @@ namespace Boomack.Client.Model
     {
         Begin,
         End,
-        None,
+        No,
     }
 
     public enum ScaleMode
     {
         None,
+        Auto,
         Cover,
         Fill,
         Contain,
         ScaleDown,
     }
 
-    public enum Align
+    public enum Alignment
     {
-        None,
         TopLeft,
         TopCenter,
         TopRight,

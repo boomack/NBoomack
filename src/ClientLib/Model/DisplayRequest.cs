@@ -12,6 +12,8 @@ namespace Boomack.Client.Model
 
         public string Slot { get; set; }
 
+        public string Title { get; set; }
+
         public string Type { get; set; }
 
         public string Text { get; set; }
@@ -26,9 +28,12 @@ namespace Boomack.Client.Model
 
         public Uri Src { get; set; }
 
+        [JsonIgnore]
+        public Stream Stream { get; set; }
+
         public IList<object> Options { get; set; }
 
-        public static DisplayRequestBuilder Builder => new DisplayRequestBuilder();
+        public static IDisplayRequestBuilder Builder => new DisplayRequestBuilder();
 
     }
 }

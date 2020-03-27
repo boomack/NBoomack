@@ -1,10 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Text;
 
 namespace Boomack.Client.Model
 {
-    public class DisplayRequestBuilder
+    public class DisplayRequestBuilder : IDisplayRequestBuilder
     {
         private readonly DisplayRequest request;
 
@@ -14,103 +15,81 @@ namespace Boomack.Client.Model
             request.Options = new List<object>();
         }
 
-        public DisplayRequestBuilder Target(string panel = null, string slot = null)
+        public IDisplayRequestBuilder Target(string panel = null, string slot = null)
         {
             request.Panel = panel;
             request.Slot = slot;
             return this;
         }
 
-        public DisplayRequestBuilder Text(string text)
+        public IDisplayRequestBuilder WithTitle(string title)
         {
+            request.Title = title;
+            return this;
+        }
+
+        public IDisplayRequestBuilder Text(string text, string contentType = "text/plain")
+        {
+            if (request.Data != null) throw new InvalidOperationException("The content is already specified by a BLOB.");
+            if (request.Src != null) throw new InvalidOperationException("The content is already specified by a URL.");
+            if (request.Stream != null) throw new InvalidOperationException("The content is already specified by a stream.");
             request.Text = text;
-            request.Data = null;
-            request.Src = null;
-            request.Type = "text/plain";
+            request.Type = contentType;
             return this;
         }
 
-        public DisplayRequestBuilder Html(string html)
-        {
-            request.Text = html;
-            request.Data = null;
-            request.Src = null;
-            request.Type = "text/html";
-            return this;
-        }
 
-        public DisplayRequestBuilder Code(string code, string language)
+        public IDisplayRequestBuilder Blob(byte[] data, string contentType = "application/octet-stream")
         {
-            request.Text = code;
-            request.Data = null;
-            request.Src = null;
-            request.Type = "text/plain";
-            return WithOptions(new DisplayOptions { Syntax = language });
-        }
-
-        public DisplayRequestBuilder Blob(byte[] data, string mimeType)
-        {
-            request.Text = null;
+            if (request.Text != null) throw new InvalidOperationException("The content is already specified by text.");
+            if (request.Src != null) throw new InvalidOperationException("The content is already specified by a URL.");
+            if (request.Stream != null) throw new InvalidOperationException("The content is already specified by a stream.");
             request.Data = data;
-            request.Src = null;
-            request.Type = mimeType;
+            request.Type = contentType;
             return this;
         }
 
-        public DisplayRequestBuilder LocalTextFile(string path)
+        public IDisplayRequestBuilder Url(Uri url, string contentType = "application/octet-stream", bool? iFrame = null)
         {
-            request.Text = null;
-            request.Data = null;
-            request.Src = new Uri("file:///" + path, UriKind.Absolute);
-            request.Type = "text/plain";
-            return this;
-        }
-
-        public DisplayRequestBuilder LocalHtmlFile(string path, bool iFrame)
-        {
-            request.Text = null;
-            request.Data = null;
-            request.Src = new Uri("file:///" + path, UriKind.Absolute);
-            request.Type = "text/html";
-            return WithOptions(new DisplayOptions { IFrame = iFrame });
-        }
-
-        public DisplayRequestBuilder LocalFile(string path, string mimeType)
-        {
-            request.Text = null;
-            request.Data = null;
-            request.Src = new Uri("file:///" + path, UriKind.Absolute);
-            request.Type = mimeType;
-            return this;
-        }
-
-        public DisplayRequestBuilder Url(Uri url, string mimeType)
-        {
-            request.Text = null;
-            request.Data = null;
+            if (request.Text != null) throw new InvalidOperationException("The content is already specified by text.");
+            if (request.Data != null) throw new InvalidOperationException("The content is already specified by a BLOB.");
+            if (request.Stream != null) throw new InvalidOperationException("The content is already specified by a stream.");
             request.Src = url;
-            request.Type = mimeType;
+            request.Type = contentType;
+            if (iFrame.HasValue) WithOptions(new DisplayOptions { IFrame = iFrame });
             return this;
         }
 
-        public DisplayRequestBuilder WithOptions(DisplayOptions options)
+        public IDisplayRequestBuilder Stream(Stream stream, string contentType = "application/octet-stream")
         {
-            request.Options.Add(options);
+            if (request.Text != null) throw new InvalidOperationException("The content is already specified by text.");
+            if (request.Data != null) throw new InvalidOperationException("The content is already specified by a BLOB.");
+            if (request.Src != null) throw new InvalidOperationException("The content is already specified by a URL.");
+            request.Stream = stream;
+            request.Type = contentType;
             return this;
         }
 
-        public DisplayRequestBuilder WithOptions(IDictionary<string, object> options)
+        public IDisplayRequestBuilder WithOptions(IDictionary<string, object> options)
         {
-            request.Options.Add(options);
-            return this;
-        }
-
-        public DisplayRequestBuilder WithOptionSets(params string[] optionSetIds)
-        {
-            foreach (var optionSetId in optionSetIds)
+            if (request.Options.Count > 0 &&
+                request.Options[request.Options.Count - 1] is IDictionary<string, object> layer)
             {
-                request.Options.Add(optionSetId);
+                foreach (var kvp in options)
+                {
+                    layer.Add(kvp.Key, kvp.Value);
+                }
             }
+            else
+            {
+                request.Options.Add(new DisplayOptions(options));
+            }
+            return this;
+        }
+
+        public IDisplayRequestBuilder WithOptionSet(string optionSetId)
+        {
+            request.Options.Add(optionSetId);
             return this;
         }
 

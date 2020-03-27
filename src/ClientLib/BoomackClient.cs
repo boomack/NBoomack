@@ -4,7 +4,9 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Diagnostics;
+using System.IO;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
@@ -21,11 +23,24 @@ namespace Boomack.Client
 
         private readonly HttpClient httpClient;
 
-        private readonly JsonSerializerSettings jsonSettings = new JsonSerializerSettings
+        private static readonly JsonSerializerSettings jsonSettings = new JsonSerializerSettings
         {
             Formatting = Formatting.Indented,
             NullValueHandling = NullValueHandling.Ignore,
             MissingMemberHandling = MissingMemberHandling.Ignore,
+            ContractResolver = new DefaultContractResolver
+            {
+                NamingStrategy = new CamelCaseNamingStrategy
+                {
+                    OverrideSpecifiedNames = true,
+                },
+            },
+        };
+
+        private static readonly JsonSerializerSettings compactJsonSettings = new JsonSerializerSettings
+        {
+            Formatting = Formatting.None,
+            NullValueHandling = NullValueHandling.Ignore,
             ContractResolver = new DefaultContractResolver
             {
                 NamingStrategy = new CamelCaseNamingStrategy
@@ -57,7 +72,12 @@ namespace Boomack.Client
             return builder.Uri;
         }
 
-        public string SerializeToJson(object o) => JsonConvert.SerializeObject(o, jsonSettings);
+        public string SerializeToJson(object o, bool compact = false)
+            => JsonConvert.SerializeObject(o, compact ? compactJsonSettings : jsonSettings);
+
+        private static readonly UTF8Encoding utf8 = new UTF8Encoding(false);
+
+        public static string EncodeUtf8StringToBase64(string s) => Convert.ToBase64String(utf8.GetBytes(s));
 
         public T DeserializeFromJson<T>(string json) => JsonConvert.DeserializeObject<T>(json, jsonSettings);
 
@@ -112,6 +132,23 @@ namespace Boomack.Client
                 new ResponseStats(serializationTime, responseTime, transmissionTime));
         }
 
+        public async Task<ApiResponse> PostStreamRequest(string route, Stream stream, IDictionary<string, string> headers)
+        {
+            var clock = new Stopwatch();
+            var content = new StreamContent(stream);
+            foreach (var header in headers) content.Headers.Add(header.Key, header.Value);
+            clock.Start();
+            var response = await httpClient.PostAsync(BuildUrl(route), content);
+            clock.Stop();
+            var responseTime = clock.Elapsed;
+            clock.Restart();
+            var body = await response.Content.ReadAsStringAsync();
+            clock.Stop();
+            var transmissionTime = clock.Elapsed;
+            return new ApiResponse(response.StatusCode, body,
+                new ResponseStats(TimeSpan.Zero, responseTime, transmissionTime));
+        }
+
         public async Task<ApiResponse> DeleteRequest(string route)
         {
             var clock = new Stopwatch();
@@ -128,7 +165,41 @@ namespace Boomack.Client
         }
 
         public async Task<ApiResponse> Display(DisplayRequest request)
-            => await PostJsonRequest("display", request);
+        {
+            if (request.Stream != null)
+            {
+                var headers = new Dictionary<string, string>();
+                var contentType = request.Type ?? "application/octet-stream";
+                headers.Add("Content-Type", contentType);
+                if (!string.IsNullOrWhiteSpace(request.Title))
+                {
+                    headers.Add("X-Boomack-Title", Uri.EscapeDataString(request.Title));
+                }
+                if (request.Options != null)
+                {
+                    var optionSets = request.Options.TakeWhile(o => o is string).ToList();
+                    if (optionSets.Count > 0)
+                    {
+                        headers.Add("X-Boomack-Option-Sets", string.Join(",", optionSets));
+                    }
+                    if (request.Options.Count > optionSets.Count)
+                    {
+                        headers.Add("X-Boomack-Options", EncodeUtf8StringToBase64(SerializeToJson(
+                            request.Options.Skip(optionSets.Count).ToList(), true)));
+                    }
+                }
+                var targetPanel = string.IsNullOrWhiteSpace(request.Panel) ? "default" : request.Panel;
+                return await PostStreamRequest(
+                    string.IsNullOrWhiteSpace(request.Slot)
+                        ? $"panels/{targetPanel}/display"
+                        : $"panels/{targetPanel}/slots/{request.Slot}/display",
+                    request.Stream, headers);
+            }
+            else
+            {
+                return await PostJsonRequest("display", request);
+            }
+        }
 
         public async Task<IdListResponse> GetPanelIds()
             => new IdListResponse(await GetRequest("panels"));
