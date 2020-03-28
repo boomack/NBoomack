@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace Boomack.Client
+namespace Boomack.Client.Model
 {
     public static class DefaultDisplayRequestBuilderExtensions
     {

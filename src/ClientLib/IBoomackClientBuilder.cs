@@ -1,0 +1,21 @@
+﻿using System;
+
+namespace Boomack.Client
+{
+    public interface IBoomackClientBuilder
+    {
+        IBoomackClientBuilder ForHost(string host);
+
+        IBoomackClientBuilder ForPort(ushort port);
+
+        IBoomackClientBuilder For(Uri serverUrl);
+
+        IBoomackClientBuilder WithRequestTimeout(TimeSpan timeout);
+
+        IBoomackClientBuilder WithResponseFormat(ResponseFormat responseFormat);
+
+        IBoomackClientBuilder WithToken(string token);
+
+        ClientConfiguration BuildConfiguration();
+    }
+}

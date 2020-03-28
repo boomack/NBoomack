@@ -1,8 +1,4 @@
-﻿using Boomack.Client.Model;
-using Boomack.Client.Responses;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Serialization;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Diagnostics;
@@ -11,11 +7,18 @@ using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Threading.Tasks;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Serialization;
+using Boomack.Client.Model;
+using Boomack.Client.Responses;
 
 namespace Boomack.Client
 {
-    public class BoomackClient
+    public class BoomackClient : IDisposable
     {
+
+        public static IBoomackClientBuilder Builder => new BoomackClientBuilder();
+
         private static readonly MediaTypeWithQualityHeaderValue JSON_MIME_TYPE
             = new MediaTypeWithQualityHeaderValue("application/json");
 
@@ -63,6 +66,24 @@ namespace Boomack.Client
             // setup HTTP client
             httpClient = new HttpClient(new ApiRequestHandler(config));
             httpClient.Timeout = config.RequestTimeout;
+        }
+
+        private bool isDisposed;
+
+        public void Dispose()
+        {
+            Dispose(true);
+            GC.SuppressFinalize(this);
+        }
+
+        protected virtual void Dispose(bool disposing)
+        {
+            if (isDisposed) return;
+            if (disposing)
+            {
+                httpClient.Dispose();
+            }
+            isDisposed = true;
         }
 
         private Uri BuildUrl(string route)
