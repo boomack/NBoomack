@@ -9,10 +9,10 @@
     <PackageProjectUrl>https://boomack.com</PackageProjectUrl>
     <RepositoryUrl>https://github.com/boomack/NBoomack.git</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
-    <Copyright>MIT</Copyright>
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
     <RootNamespace>Boomack.Client</RootNamespace>
     <AssemblyName>NBoomackClient</AssemblyName>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
