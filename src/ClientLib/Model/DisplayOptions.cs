@@ -17,22 +17,30 @@ namespace Boomack.Client.Model
         private T GetTyped<T>(string key, T def)
             => TryGetValue(key, out object value) ? (T)value : def;
 
+        private void SetOrRemove(string key, object value)
+        {
+            if (value != null)
+                this[key] = value;
+            else
+                Remove(key);
+        }
+
         public string Transformation
         {
             get => GetTyped<string>("transformation", null);
-            set => this["transformation"] = value;
+            set => SetOrRemove("transformation", value);
         }
 
         public string Syntax
         {
             get => GetTyped<string>("syntax", null);
-            set => this["syntax"] = value;
+            set => SetOrRemove("syntax", value);
         }
 
         public bool? IFrame
         {
             get => GetTyped<bool?>("iframe", null);
-            set => this["iframe"] = value;
+            set => SetOrRemove("iframe", value);
         }
 
         public CacheMode? Cache
@@ -51,7 +59,8 @@ namespace Boomack.Client.Model
                     default: return null;
                 }
             }
-            set {
+            set
+            {
                 switch (value)
                 {
                     case CacheMode.Auto:
@@ -79,7 +88,7 @@ namespace Boomack.Client.Model
         public string Renderer
         {
             get => GetTyped<string>("renderer", null);
-            set => this["renderer"] = value;
+            set => SetOrRemove("renderer", value);
         }
 
         public ExtensionMode? Extension
@@ -116,10 +125,10 @@ namespace Boomack.Client.Model
             }
         }
 
-        public string[] Requires
+        public IList<string> Requires
         {
-            get => GetTyped("requires", Array.Empty<string>());
-            set => this["requires"] = value;
+            get => GetTyped<IList<string>>("requires", null);
+            set => SetOrRemove("requires", value);
         }
 
         public ScaleMode? Scale
@@ -229,15 +238,14 @@ namespace Boomack.Client.Model
         public string Background
         {
             get => GetTyped<string>("background", null);
-            set => this["background"] = value;
+            set => SetOrRemove("background", value);
         }
 
         public bool? Debug
         {
             get => GetTyped<bool?>("debug", null);
-            set => this["debug"] = value;
+            set => SetOrRemove("debug", value);
         }
-
     }
 
     public enum CacheMode
