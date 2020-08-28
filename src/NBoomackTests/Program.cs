@@ -22,14 +22,14 @@ namespace Boomack.Tests
             var boomack = builder.BuildClient(); ;
 
             var panelTests = new PanelTests(boomack);
-            //await panelTests.ResetDefaultPanel();
-            //await panelTests.ChangeLayoutOnDefaultPanel();
+            await panelTests.ClearDefaultPanel();
+            await panelTests.ChangeLayoutOnDefaultPanel();
             //await panelTests.AddPanel();
             //await panelTests.ListPanels();
             //await panelTests.GetPanelRaw();
             //await panelTests.GetPanel();
             //await panelTests.DeletePanel();
-            await panelTests.ListPanels();
+            //await panelTests.ListPanels();
 
             //var displayTests = new DisplayTests(boomack);
             //await displayTests.DisplayText();
@@ -48,6 +48,25 @@ namespace Boomack.Tests
             //await presetTests.GetPreset();
             //await presetTests.DeletePreset();
             //await presetTests.ListPresets();
+
+            var mediaTypeTests = new MediaTypeTests(boomack);
+            await mediaTypeTests.AddMediaType();
+            await mediaTypeTests.ListMediaTypes();
+            await mediaTypeTests.GetMediaTypeRaw();
+            await mediaTypeTests.GetMediaType();
+            await boomack.Display(builder => builder
+                .Target(slot: "left")
+                .Text("{\n\t\"Instant\": \"Before Update\"\n}", MediaTypeTests.TEST_MIME_TYPE)
+            );
+            await mediaTypeTests.UpdateMediaType();
+            await mediaTypeTests.GetMediaTypeRaw();
+            await mediaTypeTests.GetMediaType();
+            await boomack.Display(builder => builder
+                .Target(slot: "right")
+                .Text("{\n\t\"Instant\": \"After Update\"\n}", MediaTypeTests.TEST_MIME_TYPE)
+            );
+            await mediaTypeTests.DeleteMediaType();
+            await mediaTypeTests.ListMediaTypes();
 
             //var actionTests = new BoomActionTests(boomack);
             //await actionTests.AddAction();

@@ -261,6 +261,24 @@ namespace Boomack.Client
         public async Task<ApiResponse> DeletePreset(string id)
             => await DeleteRequest($"presets/{id}");
 
+        public async Task<IdListResponse> GetMediaTypeIds()
+            => new IdListResponse(await GetRequest("types"));
+
+        public async Task<ApiResponse> GetMediaTypeRaw(string mimeType)
+            => await GetRequest($"types/{mimeType}");
+
+        public async Task<MediaTypeResponse> GetMediaType(string mimeType)
+            => new MediaTypeResponse(await GetRequest($"types/{mimeType}", JSON_MIME_TYPE), jsonSettings);
+
+        public async Task<ApiResponse> AddMediaType(string id, MediaType mediaType)
+            => await PostJsonRequest($"types/{id}", mediaType);
+
+        public async Task<ApiResponse> UpdateMediaType(string mimeType, MediaType mediaType)
+            => await PostJsonRequest($"types/{mimeType}", mediaType);
+
+        public async Task<ApiResponse> DeleteMediaType(string mimeType)
+            => await DeleteRequest($"types/{mimeType}");
+
         public async Task<IdListResponse> GetActionIds()
             => new IdListResponse(await GetRequest("actions"));
 
