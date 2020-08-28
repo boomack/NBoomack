@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
@@ -93,14 +92,14 @@ namespace Boomack.Client
             return builder.Uri;
         }
 
-        public string SerializeToJson(object o, bool compact = false)
+        public static string SerializeToJson(object o, bool compact = false)
             => JsonConvert.SerializeObject(o, compact ? compactJsonSettings : jsonSettings);
 
         private static readonly UTF8Encoding utf8 = new UTF8Encoding(false);
 
         public static string EncodeUtf8StringToBase64(string s) => Convert.ToBase64String(utf8.GetBytes(s));
 
-        public T DeserializeFromJson<T>(string json) => JsonConvert.DeserializeObject<T>(json, jsonSettings);
+        public static T DeserializeFromJson<T>(string json) => JsonConvert.DeserializeObject<T>(json, jsonSettings);
 
         private HttpContent Serialize(object payload)
         {
