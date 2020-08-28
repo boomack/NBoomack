@@ -230,8 +230,14 @@ namespace Boomack.Client
         public async Task<ApiResponse> AddPanel(string id, PanelLayout layout)
             => await PostJsonRequest($"panels/{id}/layout", layout);
 
-        public async Task<ApiResponse> SwitchLayout(string id, PanelLayout layout)
+        public async Task<ApiResponse> SetPanelLayout(string id, PanelLayout layout)
             => await PostJsonRequest($"panels/{id}/layout", layout);
+
+        public async Task<ApiResponse> ClearPanel(string id)
+            => await GetRequest($"panels/{id}/clear");
+
+        public async Task<ApiResponse> ClearSlot(string panelId, string slotId)
+            => await GetRequest($"panels/{panelId}/slots/{slotId}/clear");
 
         public async Task<ApiResponse> DeletePanel(string id)
             => await DeleteRequest($"panels/{id}");

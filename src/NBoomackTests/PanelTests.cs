@@ -22,15 +22,11 @@ namespace Boomack.Tests
         public async Task GetPanel() => Print("Get Panel",
             await boomack.GetPanel("test"));
 
-        public async Task ResetDefaultPanel() => Print("Reset Default",
-            await boomack.SwitchLayout("default", new GridPanelLayout
-            {
-                Grid = new GridLayout { },
-                Slots = new Dictionary<string, GridSlot> { { "main", new GridSlot { } } },
-            }));
+        public async Task ClearDefaultPanel() => Print("Clear Default Panel",
+            await boomack.ClearPanel("default"));
 
         public async Task ChangeLayoutOnDefaultPanel() => Print("Change Panel Layout",
-            await boomack.SwitchLayout("default", new GridPanelLayout
+            await boomack.SetPanelLayout("default", new GridPanelLayout
             {
                 Grid = new GridLayout { Rows = 5, Columns = 2 },
                 DefaultSlot = "main",
