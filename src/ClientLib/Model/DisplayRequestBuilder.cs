@@ -56,7 +56,7 @@ namespace Boomack.Client.Model
             if (request.Stream != null) throw new InvalidOperationException("The content is already specified by a stream.");
             request.Src = url;
             request.Type = contentType;
-            if (iFrame.HasValue) WithOptions(new DisplayOptions { IFrame = iFrame });
+            request.Options.IFrame = iFrame;
             return this;
         }
 
