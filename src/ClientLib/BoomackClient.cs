@@ -34,7 +34,7 @@ namespace Boomack.Client
             {
                 NamingStrategy = new CamelCaseNamingStrategy
                 {
-                    OverrideSpecifiedNames = true,
+                    OverrideSpecifiedNames = false,
                 },
             },
         };
@@ -47,7 +47,7 @@ namespace Boomack.Client
             {
                 NamingStrategy = new CamelCaseNamingStrategy
                 {
-                    OverrideSpecifiedNames = true,
+                    OverrideSpecifiedNames = false,
                 },
             },
         };

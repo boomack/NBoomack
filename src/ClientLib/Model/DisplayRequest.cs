@@ -21,7 +21,7 @@ namespace Boomack.Client.Model
         [JsonIgnore]
         public byte[] Data { get; set; }
 
-        [JsonProperty("Data")]
+        [JsonProperty("data")]
         public string DataAsBase64 => Data != null
             ? Convert.ToBase64String(Data, Base64FormattingOptions.None)
             : null;
