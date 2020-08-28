@@ -21,7 +21,7 @@ namespace Boomack.Client.Model
 
         IDisplayRequestBuilder WithPreset(string presetId);
 
-        IDisplayRequestBuilder WithOptionSet(string optionSetId);
+        IDisplayRequestBuilder Configure(Action<DisplayOptions> configurer);
 
         DisplayRequest Build();
 

@@ -12,12 +12,12 @@ namespace Boomack.Tests
         public static IDisplayRequestBuilder ImageBlob(
             this IDisplayRequestBuilder builder, Size size, Painter painter) => builder
             .Blob(PaintPNG(size, painter), "image/png")
-            .WithOptions(new DisplayOptions { Scale = ScaleMode.Contain });
+            .Configure(options => { options.Scale = ScaleMode.Contain; });
 
         public static IDisplayRequestBuilder ImageStream(
             this IDisplayRequestBuilder builder, Size size, Painter painter) => builder
             .Stream(new MemoryStream(PaintPNG(size, painter)), "image/png")
-            .WithOptions(new DisplayOptions { Scale = ScaleMode.Contain });
+            .Configure(options => { options.Scale = ScaleMode.Contain; });
 
         private static byte[] PaintPNG(Size s, Painter p)
         {

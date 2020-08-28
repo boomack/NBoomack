@@ -27,7 +27,7 @@ namespace Boomack.Tests
         public async Task DisplayTextViaBlob() => Print("Display Text via BLOB",
             await boomack.Display(DisplayRequest.Builder
                 .Blob(Encoding.Unicode.GetBytes("This 📄 was 📤 via a BASE64 🎛 BLOB."), "text/plain; charset=utf16le")
-                .WithOptions(new DisplayOptions { Align = Alignment.MiddleCenter })
+                .Configure(options => { options.Align = Alignment.MiddleCenter; })
                 .Build()));
 
         public async Task DisplayRandomImageBlob() => Print("Display Image",
@@ -35,7 +35,7 @@ namespace Boomack.Tests
                 .Target(slot: "left")
                 .WithTitle("embeded image")
                 .ImageBlob(new Size(512, 512), PaintBoxes)
-                .WithOptions(new DisplayOptions { Cache = CacheMode.Embed })
+                .Configure(options => { options.Cache = CacheMode.Embed; })
                 .Build()));
 
         public async Task DisplayRandomStreamedImage() => Print("Display streamed Image",
@@ -43,7 +43,7 @@ namespace Boomack.Tests
                 .Target(slot: "right")
                 .WithTitle("streamed image")
                 .ImageStream(new Size(512, 512), PaintLines)
-                .WithOptions(new DisplayOptions { Cache = CacheMode.Memory })
+                .Configure(options => { options.Cache = CacheMode.Memory; })
                 .Build()));
 
         private void PaintLines(Graphics g, Size s)

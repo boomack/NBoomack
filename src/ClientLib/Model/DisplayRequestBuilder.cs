@@ -70,20 +70,9 @@ namespace Boomack.Client.Model
             return this;
         }
 
-        public IDisplayRequestBuilder WithOptions(IDictionary<string, object> options)
+        public IDisplayRequestBuilder Configure(Action<DisplayOptions> configurer)
         {
-            if (request.Options.Count > 0 &&
-                request.Options[request.Options.Count - 1] is IDictionary<string, object> layer)
-            {
-                foreach (var kvp in options)
-                {
-                    layer.Add(kvp.Key, kvp.Value);
-                }
-            }
-            else
-            {
-                request.Options.Add(new DisplayOptions(options));
-            }
+            configurer(request.Options);
             return this;
         }
 
