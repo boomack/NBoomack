@@ -85,6 +85,10 @@ namespace Boomack.Client.Model
         public DisplayRequest Build()
         {
             // remove empty collections
+            if (request.Options.Requires != null && request.Options.Requires.Count == 0)
+            {
+                request.Options.Requires = null;
+            }
             if (request.Presets != null && request.Presets.Count == 0)
             {
                 request.Presets = null;
