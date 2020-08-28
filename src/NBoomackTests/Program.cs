@@ -38,14 +38,16 @@ namespace Boomack.Tests
 
             //await ParallelImages(builder);
 
-            //var optionSetTests = new OptionSetTests(boomack);
-            //await optionSetTests.AddOptionSet();
-            //await optionSetTests.ListOptionSets();
-            //await optionSetTests.GetOptionSetRaw();
-            //await optionSetTests.UpdateOptionSet();
-            //await optionSetTests.GetOptionSet();
-            //await optionSetTests.DeleteOptionSet();
-            //await optionSetTests.ListOptionSets();
+            //var presetTests = new PresetTests(boomack);
+            //await presetTests.AddPreset();
+            //await presetTests.ListPresets();
+            //await presetTests.GetPresetRaw();
+            //await presetTests.GetPreset();
+            //await presetTests.UpdatePreset();
+            //await presetTests.GetPresetRaw();
+            //await presetTests.GetPreset();
+            //await presetTests.DeletePreset();
+            //await presetTests.ListPresets();
 
             //var actionTests = new BoomActionTests(boomack);
             //await actionTests.AddAction();

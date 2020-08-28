@@ -31,7 +31,9 @@ namespace Boomack.Client.Model
         [JsonIgnore]
         public Stream Stream { get; set; }
 
-        public IList<object> Options { get; set; }
+        public IList<string> Presets { get; set; }
+
+        public DisplayOptions Options { get; set; }
 
         public static IDisplayRequestBuilder Builder => new DisplayRequestBuilder();
 

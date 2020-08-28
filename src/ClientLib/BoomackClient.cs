@@ -195,18 +195,15 @@ namespace Boomack.Client
                 {
                     headers.Add("X-Boomack-Title", Uri.EscapeDataString(request.Title));
                 }
+                if (request.Presets != null && request.Presets.Count > 0)
+                {
+                    headers.Add("X-Boomack-Presets", string.Join(",", request.Presets));
+                }
+
                 if (request.Options != null)
                 {
-                    var optionSets = request.Options.TakeWhile(o => o is string).ToList();
-                    if (optionSets.Count > 0)
-                    {
-                        headers.Add("X-Boomack-Option-Sets", string.Join(",", optionSets));
-                    }
-                    if (request.Options.Count > optionSets.Count)
-                    {
-                        headers.Add("X-Boomack-Options", EncodeUtf8StringToBase64(SerializeToJson(
-                            request.Options.Skip(optionSets.Count).ToList(), true)));
-                    }
+                    headers.Add("X-Boomack-Options", EncodeUtf8StringToBase64(SerializeToJson(
+                        request.Options, compact: true)));
                 }
                 var targetPanel = string.IsNullOrWhiteSpace(request.Panel) ? "default" : request.Panel;
                 return await PostStreamRequest(
@@ -239,23 +236,23 @@ namespace Boomack.Client
         public async Task<ApiResponse> DeletePanel(string id)
             => await DeleteRequest($"panels/{id}");
 
-        public async Task<IdListResponse> GetOptionSetIds()
-            => new IdListResponse(await GetRequest("option-sets"));
+        public async Task<IdListResponse> GetPresetIds()
+            => new IdListResponse(await GetRequest("presets"));
 
-        public async Task<ApiResponse> GetOptionSetRaw(string id)
-            => await GetRequest($"option-sets/{id}");
+        public async Task<ApiResponse> GetPresetRaw(string id)
+            => await GetRequest($"presets/{id}");
 
-        public async Task<DisplayOptionsResponse> GetOptionSet(string id)
-            => new DisplayOptionsResponse(await GetRequest($"option-sets/{id}", JSON_MIME_TYPE), jsonSettings);
+        public async Task<DisplayOptionsResponse> GetPreset(string id)
+            => new DisplayOptionsResponse(await GetRequest($"presets/{id}", JSON_MIME_TYPE), jsonSettings);
 
-        public async Task<ApiResponse> AddOptionSet(string id, IDictionary<string, object> options)
-            => await PostJsonRequest($"option-sets/{id}", options);
+        public async Task<ApiResponse> AddPreset(string id, DisplayOptions options)
+            => await PostJsonRequest($"presets/{id}", options);
 
-        public async Task<ApiResponse> UpdateOptionSet(string id, IDictionary<string, object> options)
-            => await PostJsonRequest($"option-sets/{id}", options);
+        public async Task<ApiResponse> UpdatePreset(string id, DisplayOptions options)
+            => await PostJsonRequest($"presets/{id}", options);
 
-        public async Task<ApiResponse> DeleteOptionSet(string id)
-            => await DeleteRequest($"option-sets/{id}");
+        public async Task<ApiResponse> DeletePreset(string id)
+            => await DeleteRequest($"presets/{id}");
 
         public async Task<IdListResponse> GetActionIds()
             => new IdListResponse(await GetRequest("actions"));

@@ -12,7 +12,8 @@ namespace Boomack.Client.Model
         internal DisplayRequestBuilder()
         {
             request = new DisplayRequest();
-            request.Options = new List<object>();
+            request.Presets = new List<string>();
+            request.Options = new DisplayOptions();
         }
 
         public IDisplayRequestBuilder Target(string panel = null, string slot = null)
@@ -37,7 +38,6 @@ namespace Boomack.Client.Model
             request.Type = contentType;
             return this;
         }
-
 
         public IDisplayRequestBuilder Blob(byte[] data, string contentType = "application/octet-stream")
         {
@@ -87,15 +87,20 @@ namespace Boomack.Client.Model
             return this;
         }
 
-        public IDisplayRequestBuilder WithOptionSet(string optionSetId)
+        public IDisplayRequestBuilder WithPreset(string presetId)
         {
-            request.Options.Add(optionSetId);
+            request.Presets.Add(presetId);
             return this;
         }
 
         public DisplayRequest Build()
         {
-            if (request.Options.Count == 0) request.Options = null;
+            // remove empty collections
+            if (request.Presets != null && request.Presets.Count == 0)
+            {
+                request.Presets = null;
+            }
+            // return request
             return request;
         }
     }

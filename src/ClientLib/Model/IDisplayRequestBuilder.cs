@@ -19,7 +19,7 @@ namespace Boomack.Client.Model
 
         IDisplayRequestBuilder Stream(Stream stream, string contentType = "application/octet-stream");
 
-        IDisplayRequestBuilder WithOptions(IDictionary<string, object> options);
+        IDisplayRequestBuilder WithPreset(string presetId);
 
         IDisplayRequestBuilder WithOptionSet(string optionSetId);
 
