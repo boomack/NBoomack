@@ -477,10 +477,7 @@ namespace Boomack.Client
 
         public static IDisplayRequestBuilder ConfigureDynamic(
             this IDisplayRequestBuilder builder, Action<dynamic> configurer) => builder
-            .Configure(target =>
-            {
-                configurer(new DynamicDictionaryWrapper(target));
-            });
+            .Configure(target => configurer(target.DynamicWrapper));
 
         public static IDisplayRequestBuilder WithOption(
             this IDisplayRequestBuilder builder, string name, object value) => builder

@@ -14,6 +14,20 @@ namespace Boomack.Client.Model
         {
         }
 
+        private DynamicDictionaryWrapper _dynamicWrapper;
+
+        public dynamic DynamicWrapper
+        {
+            get
+            {
+                if (_dynamicWrapper == null)
+                {
+                    _dynamicWrapper = new DynamicDictionaryWrapper(this);
+                }
+                return (dynamic)_dynamicWrapper;
+            }
+        }
+
         private T GetTyped<T>(string key, T def)
             => TryGetValue(key, out object value) ? (T)value : def;
 
