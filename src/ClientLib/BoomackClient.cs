@@ -161,6 +161,7 @@ namespace Boomack.Client
             var response = await httpClient.PostAsync(BuildUrl(route), content);
             clock.Stop();
             var responseTime = clock.Elapsed;
+            stream.Dispose();
             clock.Restart();
             var body = await response.Content.ReadAsStringAsync();
             clock.Stop();
