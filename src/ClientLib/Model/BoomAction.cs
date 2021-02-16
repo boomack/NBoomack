@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 using Newtonsoft.Json;
+using YamlDotNet.Serialization;
 
 namespace Boomack.Client.Model
 {
@@ -10,7 +11,8 @@ namespace Boomack.Client.Model
         [JsonIgnore]
         public abstract BoomActionType Type { get; }
 
-        [JsonProperty("Type")]
+        [JsonProperty("type")]
+        [YamlMember(Alias = "Type")]
         public string TypeString => Type.ToString().ToLowerInvariant();
     }
 
@@ -41,7 +43,8 @@ namespace Boomack.Client.Model
         [JsonIgnore]
         public ShellActionPayloadMode Payload { get; set; }
 
-        [JsonProperty("Payload")]
+        [JsonProperty("payload")]
+        [YamlMember(Alias = "Payload")]
         public string PayloadString
         {
             get

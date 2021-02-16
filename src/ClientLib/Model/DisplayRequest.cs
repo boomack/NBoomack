@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using Newtonsoft.Json;
+using YamlDotNet.Serialization;
 
 namespace Boomack.Client.Model
 {
@@ -22,6 +23,7 @@ namespace Boomack.Client.Model
         public byte[] Data { get; set; }
 
         [JsonProperty("data")]
+        [YamlMember(Alias = "Data")]
         public string DataAsBase64 => Data != null
             ? Convert.ToBase64String(Data, Base64FormattingOptions.None)
             : null;
