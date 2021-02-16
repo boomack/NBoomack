@@ -170,6 +170,40 @@ namespace Boomack.Client
                 new ResponseStats(TimeSpan.Zero, responseTime, transmissionTime));
         }
 
+        public async Task<ApiResponse> PostEmptyRequest(string route)
+        {
+            var clock = new Stopwatch();
+            clock.Start();
+            var content = new ByteArrayContent(Array.Empty<byte>());
+            var response = await httpClient.PostAsync(BuildUrl(route), content);
+            clock.Stop();
+            var responseTime = clock.Elapsed;
+            clock.Restart();
+            var body = await response.Content.ReadAsStringAsync();
+            clock.Stop();
+            var transmissionTime = clock.Elapsed;
+            return new ApiResponse(response.StatusCode, body,
+                new ResponseStats(TimeSpan.Zero, responseTime, transmissionTime));
+        }
+
+        public async Task<ApiResponse> PutJsonRequest(string route, object payload)
+        {
+            var clock = new Stopwatch();
+            clock.Start();
+            var content = Serialize(payload);
+            var serializationTime = clock.Elapsed;
+            clock.Restart();
+            var response = await httpClient.PutAsync(BuildUrl(route), content);
+            clock.Stop();
+            var responseTime = clock.Elapsed;
+            clock.Restart();
+            var body = await response.Content.ReadAsStringAsync();
+            clock.Stop();
+            var transmissionTime = clock.Elapsed;
+            return new ApiResponse(response.StatusCode, body,
+                new ResponseStats(serializationTime, responseTime, transmissionTime));
+        }
+
         public async Task<ApiResponse> DeleteRequest(string route)
         {
             var clock = new Stopwatch();
@@ -229,16 +263,16 @@ namespace Boomack.Client
             => new PanelLayoutResponse(await GetRequest($"panels/{id}/layout", JSON_MIME_TYPE), jsonSettings);
 
         public async Task<ApiResponse> AddPanel(string id, PanelLayout layout)
-            => await PostJsonRequest($"panels/{id}/layout", layout);
+            => await PutJsonRequest($"panels/{id}/layout", layout);
 
         public async Task<ApiResponse> SetPanelLayout(string id, PanelLayout layout)
-            => await PostJsonRequest($"panels/{id}/layout", layout);
+            => await PutJsonRequest($"panels/{id}/layout", layout);
 
         public async Task<ApiResponse> ClearPanel(string id)
-            => await GetRequest($"panels/{id}/clear");
+            => await PostEmptyRequest($"panels/{id}/clear");
 
         public async Task<ApiResponse> ClearSlot(string panelId, string slotId)
-            => await GetRequest($"panels/{panelId}/slots/{slotId}/clear");
+            => await PostEmptyRequest($"panels/{panelId}/slots/{slotId}/clear");
 
         public async Task<ApiResponse> DeletePanel(string id)
             => await DeleteRequest($"panels/{id}");
@@ -253,10 +287,10 @@ namespace Boomack.Client
             => new DisplayOptionsResponse(await GetRequest($"presets/{id}", JSON_MIME_TYPE), jsonSettings);
 
         public async Task<ApiResponse> AddPreset(string id, DisplayOptions options)
-            => await PostJsonRequest($"presets/{id}", options);
+            => await PutJsonRequest($"presets/{id}", options);
 
         public async Task<ApiResponse> UpdatePreset(string id, DisplayOptions options)
-            => await PostJsonRequest($"presets/{id}", options);
+            => await PutJsonRequest($"presets/{id}", options);
 
         public async Task<ApiResponse> DeletePreset(string id)
             => await DeleteRequest($"presets/{id}");
@@ -271,10 +305,10 @@ namespace Boomack.Client
             => new MediaTypeResponse(await GetRequest($"types/{mimeType}", JSON_MIME_TYPE), jsonSettings);
 
         public async Task<ApiResponse> AddMediaType(string id, MediaType mediaType)
-            => await PostJsonRequest($"types/{id}", mediaType);
+            => await PutJsonRequest($"types/{id}", mediaType);
 
         public async Task<ApiResponse> UpdateMediaType(string mimeType, MediaType mediaType)
-            => await PostJsonRequest($"types/{mimeType}", mediaType);
+            => await PutJsonRequest($"types/{mimeType}", mediaType);
 
         public async Task<ApiResponse> DeleteMediaType(string mimeType)
             => await DeleteRequest($"types/{mimeType}");
@@ -289,10 +323,10 @@ namespace Boomack.Client
             => new BoomActionResponse(await GetRequest($"actions/{id}", JSON_MIME_TYPE), jsonSettings);
 
         public async Task<ApiResponse> AddAction(string id, BoomAction action)
-            => await PostJsonRequest($"actions/{id}", action);
+            => await PutJsonRequest($"actions/{id}", action);
 
         public async Task<ApiResponse> UpdateAction(string id, BoomAction action)
-            => await PostJsonRequest($"actions/{id}", action);
+            => await PutJsonRequest($"actions/{id}", action);
 
         public async Task<ApiResponse> DeleteAction(string id)
             => await DeleteRequest($"actions/{id}");
