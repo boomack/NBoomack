@@ -24,30 +24,30 @@ namespace Boomack.Tests
             var panelTests = new PanelTests(boomack);
             await panelTests.ClearDefaultPanel();
             await panelTests.ChangeLayoutOnDefaultPanel();
-            //await panelTests.AddPanel();
-            //await panelTests.ListPanels();
-            //await panelTests.GetPanelRaw();
-            //await panelTests.GetPanel();
-            //await panelTests.DeletePanel();
-            //await panelTests.ListPanels();
+            await panelTests.AddPanel();
+            await panelTests.ListPanels();
+            await panelTests.GetPanelRaw();
+            await panelTests.GetPanel();
+            await panelTests.DeletePanel();
+            await panelTests.ListPanels();
 
-            //var displayTests = new DisplayTests(boomack);
-            //await displayTests.DisplayText();
-            //await displayTests.DisplayTextViaBlob();
-            //await displayTests.DisplayHtml();
+            var displayTests = new DisplayTests(boomack);
+            await displayTests.DisplayText();
+            await displayTests.DisplayTextViaBlob();
+            await displayTests.DisplayHtml();
 
-            //await ParallelImages(builder);
+            await ParallelImages(builder);
 
-            //var presetTests = new PresetTests(boomack);
-            //await presetTests.AddPreset();
-            //await presetTests.ListPresets();
-            //await presetTests.GetPresetRaw();
-            //await presetTests.GetPreset();
-            //await presetTests.UpdatePreset();
-            //await presetTests.GetPresetRaw();
-            //await presetTests.GetPreset();
-            //await presetTests.DeletePreset();
-            //await presetTests.ListPresets();
+            var presetTests = new PresetTests(boomack);
+            await presetTests.AddPreset();
+            await presetTests.ListPresets();
+            await presetTests.GetPresetRaw();
+            await presetTests.GetPreset();
+            await presetTests.UpdatePreset();
+            await presetTests.GetPresetRaw();
+            await presetTests.GetPreset();
+            await presetTests.DeletePreset();
+            await presetTests.ListPresets();
 
             var mediaTypeTests = new MediaTypeTests(boomack);
             await mediaTypeTests.AddMediaType();
@@ -68,14 +68,14 @@ namespace Boomack.Tests
             await mediaTypeTests.DeleteMediaType();
             await mediaTypeTests.ListMediaTypes();
 
-            //var actionTests = new BoomActionTests(boomack);
-            //await actionTests.AddAction();
-            //await actionTests.ListActions();
-            //await actionTests.GetActionRaw();
-            //await actionTests.UpdateAction();
-            //await actionTests.GetAction();
-            //await actionTests.DeleteAction();
-            //await actionTests.ListActions();
+            var actionTests = new BoomActionTests(boomack);
+            await actionTests.AddAction();
+            await actionTests.ListActions();
+            await actionTests.GetActionRaw();
+            await actionTests.UpdateAction();
+            await actionTests.GetAction();
+            await actionTests.DeleteAction();
+            await actionTests.ListActions();
         }
 
         static async Task ParallelImages(IBoomackClientBuilder builder)
