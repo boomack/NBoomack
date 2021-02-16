@@ -105,11 +105,11 @@ namespace Boomack.Client.Model
             set => SetOrRemove("renderer", value);
         }
 
-        public ExtensionMode? Extension
+        public ExtensionMode? Extend
         {
             get
             {
-                var value = GetTyped<string>("extension", null);
+                var value = GetTyped<string>("extend", null);
                 if (value == null) return null;
                 switch (value)
                 {
@@ -124,16 +124,16 @@ namespace Boomack.Client.Model
                 switch (value)
                 {
                     case ExtensionMode.Begin:
-                        this["extension"] = "begin";
+                        this["extend"] = "begin";
                         break;
                     case ExtensionMode.End:
-                        this["extension"] = "end";
+                        this["extend"] = "end";
                         break;
                     case ExtensionMode.No:
-                        this["extension"] = "no";
+                        this["extend"] = "no";
                         break;
                     default:
-                        Remove("extension");
+                        Remove("extend");
                         break;
                 }
             }
@@ -179,7 +179,7 @@ namespace Boomack.Client.Model
                         this["scale"] = "fill";
                         break;
                     case ScaleMode.Contain:
-                        this["contain"] = "contain";
+                        this["scale"] = "contain";
                         break;
                     case ScaleMode.ScaleDown:
                         this["scale"] = "scale-down";

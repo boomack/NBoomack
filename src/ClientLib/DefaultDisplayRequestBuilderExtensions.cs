@@ -522,15 +522,15 @@ namespace Boomack.Client
 
         public static IDisplayRequestBuilder Prepend(
             this IDisplayRequestBuilder builder) => builder
-            .Configure(options => { options.Extension = ExtensionMode.Begin; });
+            .Configure(options => { options.Extend = ExtensionMode.Begin; });
 
         public static IDisplayRequestBuilder Append(
             this IDisplayRequestBuilder builder) => builder
-            .Configure(options => { options.Extension = ExtensionMode.End; });
+            .Configure(options => { options.Extend = ExtensionMode.End; });
 
         public static IDisplayRequestBuilder ExtendAt(
             this IDisplayRequestBuilder builder, ExtensionMode extensionMode) => builder
-            .Configure(options => { options.Extension = extensionMode; });
+            .Configure(options => { options.Extend = extensionMode; });
 
         public static IDisplayRequestBuilder Scale(
             this IDisplayRequestBuilder builder, ScaleMode scaleMode) => builder
