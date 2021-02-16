@@ -9,7 +9,7 @@ namespace Boomack.Tests
 {
     class Program
     {
-        static void Main(string[] args)
+        static void Main()
         {
             Run().Wait();
         }
@@ -82,8 +82,6 @@ namespace Boomack.Tests
         {
             const int N = 20;
             var clients = new BoomackClient[10];
-            var warmupTasks = new List<Task>();
-            var sw = new Stopwatch();
             var client = 0;
 
             for (int i = 0; i < clients.Length; i++)
