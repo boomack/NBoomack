@@ -24,19 +24,20 @@ namespace Boomack.Tests
 
         public async Task AddPreset()
         {
-            dynamic options = new DisplayOptions
+            var options = new DisplayOptions
             {
                 Transformation = "highlight",
                 Syntax = "json",
                 Align = Alignment.BottomLeft,
             };
-            options.DynamicProperty = "dynamic";
+            dynamic dynOptions = options.DynamicWrapper;
+            dynOptions.DynamicProperty = "dynamic";
             Print("Add Preset", await boomack.AddPreset("test", options));
         }
 
         public async Task UpdatePreset()
         {
-            dynamic options = new DisplayOptions
+            var options = new DisplayOptions
             {
                 Cache = CacheMode.Memory,
                 Renderer = "download",
