@@ -1,0 +1,20 @@
+$thisDir = Split-Path $MyInvocation.MyCommand.Definition -Parent
+
+$ErrorActionPreference = "Stop"
+
+$srcDir = "$thisDir\src"
+$project = "ClientLib\NBoomackClient.csproj"
+$packageDir = "$thisDir\bin\Release"
+
+$srcDir = Resolve-Path $srcDir
+Push-Location $srcDir
+dotnet build -c Release $project
+dotnet pack -c Release --no-restore --no-build -o $packageDir ClientLib\NBoomackClient.csproj
+Pop-Location
+
+$packageDir = Resolve-Path $packageDir
+Push-Location $packageDir
+foreach ($package in (Get-ChildItem "NBoomackClient.*.nupkg")) {
+    dotnet nuget push $package -s https://api.nuget.org/v3/index.json --skip-duplicate
+}
+Pop-Location
