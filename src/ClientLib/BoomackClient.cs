@@ -121,11 +121,11 @@ namespace Boomack.Client
             if (mimeType != null) acceptedTypes.Add(mimeType);
         }
 
-        public async Task<ApiResponse> GetRequest(string route, MediaTypeWithQualityHeaderValue accept = null)
+        public async Task<ApiResponse> GetRequest(string route, MediaTypeWithQualityHeaderValue accept)
         {
+            AcceptOverride(accept);
             var clock = new Stopwatch();
             clock.Start();
-            AcceptOverride(accept);
             var response = await httpClient.GetAsync(BuildUrl(route), HttpCompletionOption.ResponseHeadersRead);
             clock.Stop();
             var responseTime = clock.Elapsed;
@@ -139,6 +139,7 @@ namespace Boomack.Client
 
         public async Task<ApiResponse> PostJsonRequest(string route, object payload)
         {
+            AcceptOverride(PLAIN_TEXT_MIME_TYPE);
             var clock = new Stopwatch();
             clock.Start();
             var content = Serialize(payload);
@@ -157,6 +158,7 @@ namespace Boomack.Client
 
         public async Task<ApiResponse> PostStreamRequest(string route, Stream stream, IDictionary<string, string> headers)
         {
+            AcceptOverride(PLAIN_TEXT_MIME_TYPE);
             var clock = new Stopwatch();
             var content = new StreamContent(stream);
             foreach (var header in headers) content.Headers.Add(header.Key, header.Value);
@@ -175,6 +177,7 @@ namespace Boomack.Client
 
         public async Task<ApiResponse> PostEmptyRequest(string route)
         {
+            AcceptOverride(PLAIN_TEXT_MIME_TYPE);
             var clock = new Stopwatch();
             clock.Start();
             var content = new ByteArrayContent(Array.Empty<byte>());
@@ -191,6 +194,7 @@ namespace Boomack.Client
 
         public async Task<ApiResponse> PutJsonRequest(string route, object payload)
         {
+            AcceptOverride(PLAIN_TEXT_MIME_TYPE);
             var clock = new Stopwatch();
             clock.Start();
             var content = Serialize(payload);
@@ -209,6 +213,7 @@ namespace Boomack.Client
 
         public async Task<ApiResponse> DeleteRequest(string route)
         {
+            AcceptOverride(PLAIN_TEXT_MIME_TYPE);
             var clock = new Stopwatch();
             clock.Start();
             var response = await httpClient.DeleteAsync(BuildUrl(route));
@@ -224,6 +229,7 @@ namespace Boomack.Client
 
         public async Task<ApiResponse> Display(DisplayRequest request)
         {
+            AcceptOverride(PLAIN_TEXT_MIME_TYPE);
             if (request.Stream != null)
             {
                 var headers = new Dictionary<string, string>();
@@ -259,8 +265,8 @@ namespace Boomack.Client
         public async Task<IdListResponse> GetPanelIds()
             => new IdListResponse(await GetRequest("panels", PLAIN_TEXT_MIME_TYPE));
 
-        public async Task<ApiResponse> GetPanelRaw(string id)
-            => await GetRequest($"panels/{id}/layout");
+        public async Task<ApiResponse> GetPanelRaw(string id, string acceptMimeType = "text/plain")
+            => await GetRequest($"panels/{id}/layout", new MediaTypeWithQualityHeaderValue(acceptMimeType));
 
         public async Task<PanelLayoutResponse> GetPanel(string id)
             => new PanelLayoutResponse(await GetRequest($"panels/{id}/layout", JSON_MIME_TYPE), jsonSettings);
@@ -283,8 +289,8 @@ namespace Boomack.Client
         public async Task<IdListResponse> GetPresetIds()
             => new IdListResponse(await GetRequest("presets", PLAIN_TEXT_MIME_TYPE));
 
-        public async Task<ApiResponse> GetPresetRaw(string id)
-            => await GetRequest($"presets/{id}");
+        public async Task<ApiResponse> GetPresetRaw(string id, string acceptMimeType = "text/plain")
+            => await GetRequest($"presets/{id}", new MediaTypeWithQualityHeaderValue(acceptMimeType));
 
         public async Task<DisplayOptionsResponse> GetPreset(string id)
             => new DisplayOptionsResponse(await GetRequest($"presets/{id}", JSON_MIME_TYPE), jsonSettings);
@@ -301,8 +307,8 @@ namespace Boomack.Client
         public async Task<IdListResponse> GetMediaTypeIds()
             => new IdListResponse(await GetRequest("types", PLAIN_TEXT_MIME_TYPE));
 
-        public async Task<ApiResponse> GetMediaTypeRaw(string mimeType)
-            => await GetRequest($"types/{mimeType}");
+        public async Task<ApiResponse> GetMediaTypeRaw(string mimeType, string acceptMimeType = "text/plain")
+            => await GetRequest($"types/{mimeType}", new MediaTypeWithQualityHeaderValue(acceptMimeType));
 
         public async Task<MediaTypeResponse> GetMediaType(string mimeType)
             => new MediaTypeResponse(await GetRequest($"types/{mimeType}", JSON_MIME_TYPE), jsonSettings);
@@ -319,8 +325,8 @@ namespace Boomack.Client
         public async Task<IdListResponse> GetActionIds()
             => new IdListResponse(await GetRequest("actions", PLAIN_TEXT_MIME_TYPE));
 
-        public async Task<ApiResponse> GetActionRaw(string id)
-            => await GetRequest($"actions/{id}");
+        public async Task<ApiResponse> GetActionRaw(string id, string acceptMimeType = "text/plain")
+            => await GetRequest($"actions/{id}", new MediaTypeWithQualityHeaderValue(acceptMimeType));
 
         public async Task<BoomActionResponse> GetAction(string id)
             => new BoomActionResponse(await GetRequest($"actions/{id}", JSON_MIME_TYPE), jsonSettings);
