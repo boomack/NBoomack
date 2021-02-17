@@ -21,6 +21,9 @@ namespace Boomack.Client
         private static readonly MediaTypeWithQualityHeaderValue JSON_MIME_TYPE
             = new MediaTypeWithQualityHeaderValue("application/json");
 
+        private static readonly MediaTypeWithQualityHeaderValue PLAIN_TEXT_MIME_TYPE
+            = new MediaTypeWithQualityHeaderValue("text/plain");
+
         private Uri ApiUrl { get; set; }
 
         private readonly HttpClient httpClient;
@@ -254,7 +257,7 @@ namespace Boomack.Client
         }
 
         public async Task<IdListResponse> GetPanelIds()
-            => new IdListResponse(await GetRequest("panels"));
+            => new IdListResponse(await GetRequest("panels", PLAIN_TEXT_MIME_TYPE));
 
         public async Task<ApiResponse> GetPanelRaw(string id)
             => await GetRequest($"panels/{id}/layout");
@@ -278,7 +281,7 @@ namespace Boomack.Client
             => await DeleteRequest($"panels/{id}");
 
         public async Task<IdListResponse> GetPresetIds()
-            => new IdListResponse(await GetRequest("presets"));
+            => new IdListResponse(await GetRequest("presets", PLAIN_TEXT_MIME_TYPE));
 
         public async Task<ApiResponse> GetPresetRaw(string id)
             => await GetRequest($"presets/{id}");
@@ -296,7 +299,7 @@ namespace Boomack.Client
             => await DeleteRequest($"presets/{id}");
 
         public async Task<IdListResponse> GetMediaTypeIds()
-            => new IdListResponse(await GetRequest("types"));
+            => new IdListResponse(await GetRequest("types", PLAIN_TEXT_MIME_TYPE));
 
         public async Task<ApiResponse> GetMediaTypeRaw(string mimeType)
             => await GetRequest($"types/{mimeType}");
@@ -314,7 +317,7 @@ namespace Boomack.Client
             => await DeleteRequest($"types/{mimeType}");
 
         public async Task<IdListResponse> GetActionIds()
-            => new IdListResponse(await GetRequest("actions"));
+            => new IdListResponse(await GetRequest("actions", PLAIN_TEXT_MIME_TYPE));
 
         public async Task<ApiResponse> GetActionRaw(string id)
             => await GetRequest($"actions/{id}");
