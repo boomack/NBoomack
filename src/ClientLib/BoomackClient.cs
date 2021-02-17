@@ -127,7 +127,6 @@ namespace Boomack.Client
             var clock = new Stopwatch();
             clock.Start();
             var response = await httpClient.GetAsync(BuildUrl(route), HttpCompletionOption.ResponseHeadersRead);
-            clock.Stop();
             var responseTime = clock.Elapsed;
             clock.Restart();
             var body = await response.Content.ReadAsStringAsync();
@@ -146,7 +145,6 @@ namespace Boomack.Client
             var serializationTime = clock.Elapsed;
             clock.Restart();
             var response = await httpClient.PostAsync(BuildUrl(route), content);
-            clock.Stop();
             var responseTime = clock.Elapsed;
             clock.Restart();
             var body = await response.Content.ReadAsStringAsync();
@@ -164,7 +162,6 @@ namespace Boomack.Client
             foreach (var header in headers) content.Headers.Add(header.Key, header.Value);
             clock.Start();
             var response = await httpClient.PostAsync(BuildUrl(route), content);
-            clock.Stop();
             var responseTime = clock.Elapsed;
             stream.Dispose();
             clock.Restart();
@@ -179,10 +176,9 @@ namespace Boomack.Client
         {
             AcceptOverride(PLAIN_TEXT_MIME_TYPE);
             var clock = new Stopwatch();
-            clock.Start();
             var content = new ByteArrayContent(Array.Empty<byte>());
+            clock.Start();
             var response = await httpClient.PostAsync(BuildUrl(route), content);
-            clock.Stop();
             var responseTime = clock.Elapsed;
             clock.Restart();
             var body = await response.Content.ReadAsStringAsync();
@@ -201,7 +197,6 @@ namespace Boomack.Client
             var serializationTime = clock.Elapsed;
             clock.Restart();
             var response = await httpClient.PutAsync(BuildUrl(route), content);
-            clock.Stop();
             var responseTime = clock.Elapsed;
             clock.Restart();
             var body = await response.Content.ReadAsStringAsync();
@@ -217,7 +212,6 @@ namespace Boomack.Client
             var clock = new Stopwatch();
             clock.Start();
             var response = await httpClient.DeleteAsync(BuildUrl(route));
-            clock.Stop();
             var responseTime = clock.Elapsed;
             clock.Restart();
             var body = await response.Content.ReadAsStringAsync();
