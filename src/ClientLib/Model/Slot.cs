@@ -15,6 +15,16 @@ namespace Boomack.Client.Model
 
         public bool? Toolbar { get; set; }
 
+        public bool? NoPause { get; set; }
+
+        public bool? NoZoom { get; set; }
+
+        public bool? NoClear { get; set; }
+
+        public bool? NoMaximize { get; set; }
+
+        public bool? NoSingleOut { get; set; }
+
         public bool? ShowId { get; set; }
 
         public bool? Border { get; set; }
