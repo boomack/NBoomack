@@ -9,10 +9,14 @@ namespace Boomack.Client.Model
         public bool? Header { get; set; }
 
         public string DefaultSlot { get; set; }
+
+        public abstract string Type { get; }
     }
 
     public class GridPanelLayout : PanelLayout
     {
+        public override string Type => "grid";
+
         public GridLayout Grid { get; set; }
 
         public IDictionary<string, GridSlot> Slots { get; set; }
@@ -20,6 +24,8 @@ namespace Boomack.Client.Model
 
     public class DocumentPanelLayout : PanelLayout
     {
+        public override string Type => "document";
+
         public DocumentLayout Document { get; set; }
 
         public IDictionary<string, DocumentSlot> Slots { get; set; }
