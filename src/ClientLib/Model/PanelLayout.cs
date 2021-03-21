@@ -4,6 +4,8 @@ namespace Boomack.Client.Model
 {
     public abstract class PanelLayout
     {
+        public string Title { get; set; }
+
         public string Theme { get; set; }
 
         public bool? Header { get; set; }
