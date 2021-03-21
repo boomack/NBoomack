@@ -30,10 +30,14 @@ namespace Boomack.Client.Model
         public int? Columns { get; set; }
 
         public int? Rows { get; set; }
+
+        public double? Zoom { get; set; }
     }
 
     public class DocumentLayout
     {
         public Slot SlotTemplate { get; set; }
+
+        public double? Zoom { get; set; }
     }
 }
