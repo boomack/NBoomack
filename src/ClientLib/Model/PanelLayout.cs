@@ -8,6 +8,10 @@ namespace Boomack.Client.Model
 
         public string Theme { get; set; }
 
+        public string Style { get; set; }
+
+        public string Script { get; set; }
+
         public bool? Header { get; set; }
 
         public string DefaultSlot { get; set; }
