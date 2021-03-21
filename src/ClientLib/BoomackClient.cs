@@ -259,6 +259,9 @@ namespace Boomack.Client
         public async Task<IdListResponse> GetPanelIds()
             => new IdListResponse(await GetRequest("panels", PLAIN_TEXT_MIME_TYPE));
 
+        public async Task<ApiResponse> ExportAllPanels(ExportRequest exportRequest)
+            => await PostJsonRequest($"panels/export", exportRequest);
+
         public async Task<ApiResponse> GetPanelRaw(string id, string acceptMimeType = "text/plain")
             => await GetRequest($"panels/{id}/layout", new MediaTypeWithQualityHeaderValue(acceptMimeType));
 
@@ -276,6 +279,12 @@ namespace Boomack.Client
 
         public async Task<ApiResponse> ClearSlot(string panelId, string slotId)
             => await PostEmptyRequest($"panels/{panelId}/slots/{slotId}/clear");
+
+        public async Task<ApiResponse> ExportPanel(string panelId, ExportRequest exportRequest)
+            => await PostJsonRequest($"panels/{panelId}/export", exportRequest);
+
+        public async Task<ApiResponse> ExportSlot(string panelId, string slotId, ExportRequest exportRequest)
+            => await PostJsonRequest($"panels/{panelId}/slots/{slotId}/export", exportRequest);
 
         public async Task<ApiResponse> DeletePanel(string id)
             => await DeleteRequest($"panels/{id}");
