@@ -1,3 +1,5 @@
+param ($apiKey = $(Read-Host "NuGet API Key"))
+
 $thisDir = Split-Path $MyInvocation.MyCommand.Definition -Parent
 
 $ErrorActionPreference = "Stop"
@@ -15,6 +17,6 @@ Pop-Location
 $packageDir = Resolve-Path $packageDir
 Push-Location $packageDir
 foreach ($package in (Get-ChildItem "NBoomackClient.*.nupkg")) {
-    dotnet nuget push $package -s https://api.nuget.org/v3/index.json --skip-duplicate
+    dotnet nuget push $package -s https://api.nuget.org/v3/index.json -k $apiKey --skip-duplicate
 }
 Pop-Location
