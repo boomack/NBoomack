@@ -1,4 +1,8 @@
-# This is the **HOMEPAGE**.
-Refer to [Markdown](http://daringfireball.net/projects/markdown/) for how to write markdown files.
-## Quick Start Notes:
-1. Add images to the *images* folder if the file is referencing an image.
+NBoomackClient
+==============
+
+A .NET library for sending display and configuration requests to a Boomack server.
+
+See <https://boomack.com> for further information about the Boomack server.
+
+For the library documentation see: <https://docs.boomack.com/client/NBoomackClient/>.
