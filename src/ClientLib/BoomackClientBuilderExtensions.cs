@@ -33,6 +33,16 @@ namespace Boomack.Client
         public static IBoomackClientBuilder WithRequestTimeout(this IBoomackClientBuilder builder, double timeoutMs)
             => builder.WithRequestTimeout(TimeSpan.FromMilliseconds(timeoutMs));
 
+        public static IBoomackClientBuilder WithTypeMapping(this IBoomackClientBuilder builder, IDictionary<string, string> typeMapping)
+        {
+            if (typeMapping != null)
+            {
+                foreach (var kvp in typeMapping)
+                    builder.WithTypeMapping(kvp.Key, kvp.Value);
+            }
+            return builder;
+        }
+
         public static IBoomackClientBuilder UseEnvironmentVariables(this IBoomackClientBuilder builder)
         {
             var serverHost = Environment.GetEnvironmentVariable("BOOMACK_SERVER_HOST");
@@ -99,6 +109,8 @@ namespace Boomack.Client
                     builder.WithRequestTimeout(model.Client.Timeout.Value);
                 if (!string.IsNullOrWhiteSpace(model.Client.Token))
                     builder.WithToken(model.Client.Token);
+                if (model.Client.Token != null)
+                    builder.WithTypeMapping(model.Client.Types);
             }
             return builder;
         }
@@ -142,6 +154,8 @@ namespace Boomack.Client
             public string Format { get; set; }
             public double? Timeout { get; set; }
             public string Token { get; set; }
+
+            public Dictionary<string, string> Types { get; set; }
         }
     }
 }

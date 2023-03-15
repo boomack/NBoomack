@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 
 namespace Boomack.Client
 {
@@ -15,6 +16,8 @@ namespace Boomack.Client
         IBoomackClientBuilder WithResponseFormat(ResponseFormat responseFormat);
 
         IBoomackClientBuilder WithToken(string token);
+
+        IBoomackClientBuilder WithTypeMapping(string filenamePattern, string mediaType);
 
         ClientConfiguration BuildConfiguration();
     }

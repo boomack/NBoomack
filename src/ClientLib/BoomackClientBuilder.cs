@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 
 namespace Boomack.Client
 {
@@ -11,7 +12,7 @@ namespace Boomack.Client
         private string host = "127.0.0.1";
         private ushort port = 3000;
 
-        private ClientConfiguration config = new ClientConfiguration
+        private readonly ClientConfiguration config = new ClientConfiguration
         {
             ResponseFormat = DEFAULT_RESPONSE_FORMAT,
             RequestTimeout = DEFAULT_REQUEST_TIMEOUT,
@@ -65,6 +66,16 @@ namespace Boomack.Client
             if (token != null && string.IsNullOrWhiteSpace(token))
                 throw new ArgumentException("You need to provide a non-empty token string");
             config.Token = token;
+            return this;
+        }
+
+        public IBoomackClientBuilder WithTypeMapping(string filenamePattern, string mediaType)
+        {
+            if (string.IsNullOrWhiteSpace(filenamePattern))
+                throw new ArgumentException("The filename pattern must not be empty");
+            if (string.IsNullOrWhiteSpace(mediaType))
+                throw new ArgumentException("The media type must not be empty");
+            config.TypeMapping[filenamePattern] = mediaType;
             return this;
         }
 

@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Text;
 
 namespace Boomack.Client
 {
@@ -27,6 +26,8 @@ namespace Boomack.Client
         public TimeSpan RequestTimeout { get; set; }
 
         public string Token { get; set; }
+
+        public IDictionary<string, string> TypeMapping { get; set; } = new Dictionary<string, string>();
 
         public static BoomackClientBuilder Builder { get => new BoomackClientBuilder(); }
     }
