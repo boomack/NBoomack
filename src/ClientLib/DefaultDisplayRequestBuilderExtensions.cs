@@ -1,4 +1,5 @@
 ﻿using Boomack.Client.Model;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -9,6 +10,11 @@ namespace Boomack.Client
     public static class DefaultDisplayRequestBuilderExtensions
     {
         #region Display Content
+
+        public static IDisplayRequestBuilder Json<T>(
+            this IDisplayRequestBuilder builder, T data, string contentType = "application/json",
+            JsonSerializerSettings jsonSettings = null) => builder
+                .Text(JsonConvert.SerializeObject(data, jsonSettings), contentType);
 
         public static IDisplayRequestBuilder Html(
             this IDisplayRequestBuilder builder, string html, bool? iFrame = null) => builder
