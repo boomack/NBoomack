@@ -1,15 +1,15 @@
 ﻿using Boomack.Client;
 using Boomack.Client.Model;
-using System;
+using Boomack.Client.Model.Actions;
 using System.Collections.Generic;
 using System.Text;
 using System.Threading.Tasks;
 
 namespace Boomack.Tests
 {
-    class BoomActionTests : TestBase
+    class BoomackActionTests : TestBase
     {
-        public BoomActionTests(BoomackClient boomack) : base(boomack)
+        public BoomackActionTests(BoomackClient boomack) : base(boomack)
         {
         }
 
@@ -23,12 +23,25 @@ namespace Boomack.Tests
             await boomack.GetAction("test"));
 
         public async Task AddAction() => Print("Add Action",
-            await boomack.AddAction("test", new BoomShellAction(ShellActionPayloadMode.Arguments,
-                "command", "-o", "option", "-v", null, "--")));
+            await boomack.AddAction("test", new BoomackAction("mqtt")
+            {
+                { "connectUrl", "mqtt://127.0.0.1:1883" },
+                { "topic", "demo/test" },
+                { "custom", new { ParamValue1 = "ParamOne", ParamValue2 = false } },
+            }));
 
         public async Task UpdateAction() => Print("Update Action",
-            await boomack.UpdateAction("test", new BoomShellAction(ShellActionPayloadMode.STDIN,
-                "grep", "keyword")));
+            await boomack.UpdateAction("test", new HttpAction("/v1/display")
+            {
+                PrefixUrl = "http://127.0.0.1:3000",
+                Method = "POST",
+                SearchParams = new Dictionary<string, string>
+                {
+                    { "a", "123" },
+                    { "b", "xyz" },
+                },
+                BinaryBody = Encoding.UTF8.GetBytes("Hällö"),
+            }));
 
         public async Task DeleteAction() => Print("Delete Action",
             await boomack.DeleteAction("test"));

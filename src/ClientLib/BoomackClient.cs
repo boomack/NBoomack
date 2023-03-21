@@ -331,13 +331,13 @@ namespace Boomack.Client
         public async Task<ApiResponse> GetActionRaw(string id, string acceptMimeType = "text/plain")
             => await GetRequest($"actions/{id}", new MediaTypeWithQualityHeaderValue(acceptMimeType));
 
-        public async Task<BoomActionResponse> GetAction(string id)
-            => new BoomActionResponse(await GetRequest($"actions/{id}", JSON_MIME_TYPE), jsonSettings);
+        public async Task<BoomackActionResponse> GetAction(string id)
+            => new BoomackActionResponse(await GetRequest($"actions/{id}", JSON_MIME_TYPE), jsonSettings);
 
-        public async Task<ApiResponse> AddAction(string id, BoomAction action)
+        public async Task<ApiResponse> AddAction(string id, BoomackAction action)
             => await PutJsonRequest($"actions/{id}", action);
 
-        public async Task<ApiResponse> UpdateAction(string id, BoomAction action)
+        public async Task<ApiResponse> UpdateAction(string id, BoomackAction action)
             => await PutJsonRequest($"actions/{id}", action);
 
         public async Task<ApiResponse> DeleteAction(string id)

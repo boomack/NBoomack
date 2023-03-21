@@ -6,6 +6,8 @@ namespace Boomack.Client.Model
 {
     public abstract class JsonMap : Dictionary<string, object>
     {
+        private static readonly INameConversion _nameConversion = new JsonNameConversion();
+
         protected JsonMap()
         {
         }
@@ -23,17 +25,18 @@ namespace Boomack.Client.Model
             {
                 if (_dynamicWrapper == null)
                 {
-                    _dynamicWrapper = new DynamicDictionaryWrapper(this, new JsonNameConversion());
+                    _dynamicWrapper = new DynamicDictionaryWrapper(this, _nameConversion);
                 }
                 return (dynamic)_dynamicWrapper;
             }
         }
 
         protected T GetTyped<T>(string key, T def)
-            => TryGetValue(key, out object value) ? (T)value : def;
+            => TryGetValue(_nameConversion.ToModel(key), out object value) ? (T)value : def;
 
         protected void SetOrRemove(string key, object value)
         {
+            key = _nameConversion.ToModel(key);
             if (value != null)
                 this[key] = value;
             else

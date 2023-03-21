@@ -1,4 +1,5 @@
 ﻿using Boomack.Client.Model;
+using Boomack.Client.Model.Actions;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -6,11 +7,11 @@ using System.Text;
 
 namespace Boomack.Client.Responses
 {
-    public class BoomActionResponse : ApiResponse
+    public class BoomackActionResponse : ApiResponse
     {
-        public BoomAction Action { get; }
+        public BoomackAction Action { get; }
 
-        public BoomActionResponse(ApiResponse response, JsonSerializerSettings jsonSettings)
+        public BoomackActionResponse(ApiResponse response, JsonSerializerSettings jsonSettings)
             : base(response.StatusCode, response.Content, response.Stats)
         {
             if (response.Success)
@@ -19,15 +20,23 @@ namespace Boomack.Client.Responses
             }
         }
 
-        private static BoomAction Deserialize(string json, JsonSerializerSettings jsonSettings)
+        private static BoomackAction Deserialize(string json, JsonSerializerSettings jsonSettings)
         {
             var type = DetectType(json, jsonSettings);
             switch (type)
             {
                 case "shell":
-                    return JsonConvert.DeserializeObject<BoomShellAction>(json, jsonSettings);
+                    return JsonConvert.DeserializeObject<ShellAction>(json, jsonSettings);
+                case "udp":
+                    return JsonConvert.DeserializeObject<UdpAction>(json, jsonSettings);
+                case "udp6":
+                    return JsonConvert.DeserializeObject<Udp6Action>(json, jsonSettings);
+                case "tcp":
+                    return JsonConvert.DeserializeObject<TcpAction>(json, jsonSettings);
+                case "http":
+                    return JsonConvert.DeserializeObject<HttpAction>(json, jsonSettings);
                 default:
-                    return null;
+                    return JsonConvert.DeserializeObject<BoomackAction>(json, jsonSettings);
             }
         }
 

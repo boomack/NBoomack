@@ -56,7 +56,7 @@ namespace Boomack.Tests
                 PrintObject(panelResponse.PanelLayout);
             else if (response is DisplayOptionsResponse optionsResponse)
                 PrintObject(optionsResponse.DisplayOptions);
-            else if (response is BoomActionResponse actionResponse)
+            else if (response is BoomackActionResponse actionResponse)
                 PrintObject(actionResponse.Action);
             else
                 Console.WriteLine(response.Content);

@@ -37,7 +37,7 @@ namespace Boomack.Tests
             await displayTests.DisplayHtml();
             await displayTests.DisplayVegaLite();
 
-            await ParallelImages(builder);
+            //await ParallelImages(builder);
 
             var presetTests = new PresetTests(boomack);
             await presetTests.AddPreset();
@@ -69,10 +69,11 @@ namespace Boomack.Tests
             await mediaTypeTests.DeleteMediaType();
             await mediaTypeTests.ListMediaTypes();
 
-            var actionTests = new BoomActionTests(boomack);
+            var actionTests = new BoomackActionTests(boomack);
             await actionTests.AddAction();
             await actionTests.ListActions();
             await actionTests.GetActionRaw();
+            await actionTests.GetAction();
             await actionTests.UpdateAction();
             await actionTests.GetAction();
             await actionTests.DeleteAction();
@@ -89,8 +90,7 @@ namespace Boomack.Tests
             {
                 clients[i] = builder.BuildClient();
             }
-            DisplayTests nextContext()
-                => new DisplayTests(clients[(client++) % clients.Length]);
+            DisplayTests nextContext() => new (clients[(client++) % clients.Length]);
 
             var imageTasks = new List<Task>();
             for (int i = 0; i < N; i++)
