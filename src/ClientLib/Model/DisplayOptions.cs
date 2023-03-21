@@ -4,7 +4,8 @@ using System.Text;
 
 namespace Boomack.Client.Model
 {
-    public class DisplayOptions : Dictionary<string, object>
+
+    public class DisplayOptions : JsonMap
     {
         public DisplayOptions()
         {
@@ -12,31 +13,6 @@ namespace Boomack.Client.Model
 
         public DisplayOptions(IDictionary<string, object> source) : base(source)
         {
-        }
-
-        private DynamicDictionaryWrapper _dynamicWrapper;
-
-        public dynamic DynamicWrapper
-        {
-            get
-            {
-                if (_dynamicWrapper == null)
-                {
-                    _dynamicWrapper = new DynamicDictionaryWrapper(this);
-                }
-                return (dynamic)_dynamicWrapper;
-            }
-        }
-
-        private T GetTyped<T>(string key, T def)
-            => TryGetValue(key, out object value) ? (T)value : def;
-
-        private void SetOrRemove(string key, object value)
-        {
-            if (value != null)
-                this[key] = value;
-            else
-                Remove(key);
         }
 
         public string Transformation
