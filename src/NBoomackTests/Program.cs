@@ -35,6 +35,7 @@ namespace Boomack.Tests
             await displayTests.DisplayText();
             await displayTests.DisplayTextViaBlob();
             await displayTests.DisplayHtml();
+            await displayTests.DisplayVegaLite();
 
             await ParallelImages(builder);
 

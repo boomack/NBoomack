@@ -38,6 +38,46 @@ namespace Boomack.Tests
                 .ConfigureDynamic(options => { options.Background = "#E0FFF0"; })
                 .Build()));
 
+        public async Task DisplayVegaLite() => Print("Display Vega Lite Chart",
+            await boomack.Display(DisplayRequest.Builder
+                .Json(
+                    new
+                    {
+                        data = new
+                        {
+                            values = new[]
+                                {
+                                    new { a = "A", b = 28 },
+                                    new { a = "B", b = 55 },
+                                    new { a = "C", b = 43 },
+                                    new { a = "D", b = 91 },
+                                    new { a = "E", b = 81 },
+                                    new { a = "F", b = 53 },
+                                    new { a = "G", b = 19 },
+                                    new { a = "H", b = 87 },
+                                    new { a = "I", b = 52 },
+                                },
+                        },
+                        mark = "bar",
+                        encoding = new
+                        {
+                            x = new { field = "a", type = "nominal", axis = new { labelAngle = 0 } },
+                            y = new { field = "b", type = "quantitative" },
+                        },
+                    },
+                    contentType: "application/x-vega-lite-spec")
+                .ConfigureDynamic(config =>
+                    {
+                        config.vega = new
+                        {
+                            padding = 30,
+                            Renderer = "canvas",
+                        };
+                    })
+                .Target(slot: "left")
+                .Debug(false)
+                .Build()));
+
         public async Task DisplayRandomImageBlob() => Print("Display Image",
             await boomack.Display(DisplayRequest.Builder
                 .Target(slot: "left")
@@ -62,7 +102,7 @@ namespace Boomack.Tests
             {
                 pens[i] = new Pen(
                     Color.FromArgb(
-                        rand.Next(256), 
+                        rand.Next(256),
                         rand.Next(256),
                         rand.Next(256),
                         rand.Next(256)),
