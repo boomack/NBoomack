@@ -18,6 +18,7 @@ namespace Boomack.Tests
             await boomack.Display(DisplayRequest.Builder
                 .Text("Hello World!\nNice to see the result.")
                 .Build()));
+
         public async Task DisplayHtml() => Print("Display HTML",
             await boomack.Display(DisplayRequest.Builder
                 .Target(slot: "head")
@@ -34,7 +35,7 @@ namespace Boomack.Tests
             await boomack.Display(DisplayRequest.Builder
                 .Blob(Encoding.Unicode.GetBytes("This 📄 was 📤 via a BASE64 🎛 BLOB."), "text/plain; charset=utf16le")
                 .Configure(options => { options.Align = Alignment.MiddleCenter; })
-                .ConfigureDynamic(options => { options.background = "#E0FFF0"; })
+                .ConfigureDynamic(options => { options.Background = "#E0FFF0"; })
                 .Build()));
 
         public async Task DisplayRandomImageBlob() => Print("Display Image",

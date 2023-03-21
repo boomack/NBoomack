@@ -23,7 +23,7 @@ namespace Boomack.Client.Model
             {
                 if (_dynamicWrapper == null)
                 {
-                    _dynamicWrapper = new DynamicDictionaryWrapper(this);
+                    _dynamicWrapper = new DynamicDictionaryWrapper(this, new JsonNameConversion());
                 }
                 return (dynamic)_dynamicWrapper;
             }

@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Dynamic;
+using System.Linq;
 
 namespace Boomack.Client
 {
@@ -7,19 +8,23 @@ namespace Boomack.Client
     {
         private readonly IDictionary<string, object> _dictionary;
 
-        public DynamicDictionaryWrapper(IDictionary<string, object> dictionary)
+        private readonly INameConversion _nameConversion;
+
+        public DynamicDictionaryWrapper(IDictionary<string, object> dictionary, INameConversion nameConversion)
         {
             _dictionary = dictionary;
+            _nameConversion = nameConversion;
         }
 
-        public override IEnumerable<string> GetDynamicMemberNames() => _dictionary.Keys;
+        public override IEnumerable<string> GetDynamicMemberNames()
+            => _dictionary.Keys.Select(_nameConversion.FromModel);
 
         public override bool TryGetMember(GetMemberBinder binder, out object result)
-            => _dictionary.TryGetValue(binder.Name, out result);
+            => _dictionary.TryGetValue(_nameConversion.ToModel(binder.Name), out result);
 
         public override bool TrySetMember(SetMemberBinder binder, object value)
         {
-            _dictionary[binder.Name] = value;
+            _dictionary[_nameConversion.ToModel(binder.Name)] = value;
             return true;
         }
     }
