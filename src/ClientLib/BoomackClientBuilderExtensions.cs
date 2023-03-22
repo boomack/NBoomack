@@ -110,7 +110,7 @@ namespace Boomack.Client
                     builder.WithRequestTimeout(model.Client.Timeout.Value);
                 if (!string.IsNullOrWhiteSpace(model.Client.Token))
                     builder.WithToken(model.Client.Token);
-                if (model.Client.Token != null)
+                if (model.Client.Types.Count > 0)
                     builder.WithTypeMapping(model.Client.Types);
             }
             return builder;
@@ -123,13 +123,13 @@ namespace Boomack.Client
                 Path.Combine(home,".boomack-server"),
                 required: false);
             builder.UseConfigFile(
-                Path.Combine(Environment.CurrentDirectory,"boomack-server"),
+                Path.Combine(Environment.CurrentDirectory, "boomack-server"),
                 required: false);
             builder.UseConfigFile(
                 Path.Combine(home,".boomack"),
                 required: false);
             builder.UseConfigFile(
-                Path.Combine(Environment.CurrentDirectory,"boomack"),
+                Path.Combine(Environment.CurrentDirectory, "boomack"),
                 required: false);
             return builder;
         }
