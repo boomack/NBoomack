@@ -28,6 +28,11 @@ namespace Boomack.Tests
             await panelTests.ListPanels();
             await panelTests.GetPanelRaw();
             await panelTests.GetPanel();
+
+            var evaluationTests = new EvaluationTests(boomack);
+            await evaluationTests.EvaluateSingleScript();
+            await evaluationTests.EvaluateMultipleScripts();
+
             await panelTests.DeletePanel();
             await panelTests.ListPanels();
 
@@ -36,8 +41,9 @@ namespace Boomack.Tests
             await displayTests.DisplayTextViaBlob();
             await displayTests.DisplayHtml();
             await displayTests.DisplayVegaLite();
+            await Task.Delay(500);
 
-            //await ParallelImages(builder);
+            await ParallelImages(builder);
 
             var presetTests = new PresetTests(boomack);
             await presetTests.AddPreset();

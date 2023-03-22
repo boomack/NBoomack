@@ -17,5 +17,14 @@ namespace Boomack.Client
             var request = builder.Build();
             return await boomack.Display(request);
         }
+
+        public static async Task<ApiResponse> Evaluate(
+            this BoomackClient boomack, Action<IEvaluationRequestBuilder> requestBuilder)
+        {
+            var builder = EvaluationRequest.Builder;
+            requestBuilder(builder);
+            var request = builder.Build();
+            return await boomack.Evaluate(request);
+        }
     }
 }

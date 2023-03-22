@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
@@ -256,11 +257,63 @@ namespace Boomack.Client
             }
         }
 
+        public async Task<ApiResponse> Display(params DisplayRequest[] requests)
+        {
+            foreach (var r in requests)
+            {
+                if (r.Stream != null)
+                {
+                    throw new ArgumentException(
+                        "At least one of the given display requests has stream content." +
+                        " Stream display requests must be send individually.",
+                        nameof(requests));
+                }
+            }
+            AcceptOverride(PLAIN_TEXT_MIME_TYPE);
+            return await PostJsonRequest("display", requests);
+        }
+
+        public Task<ApiResponse> Display(IEnumerable<DisplayRequest> requests) 
+            => Display(requests.ToArray());
+
+        public async Task<ApiResponse> Evaluate(EvaluationRequest request)
+        {
+            AcceptOverride(PLAIN_TEXT_MIME_TYPE);
+            if (request.Stream != null)
+            {
+                var headers = new Dictionary<string, string>();
+                var contentType = "application/javascript";
+                headers.Add("Content-Type", contentType);
+                var targetPanel = string.IsNullOrWhiteSpace(request.Panel) ? "default" : request.Panel;
+                return await PostStreamRequest($"panels/{targetPanel}/eval", request.Stream, headers);
+            }
+            else
+            {
+                return await PostJsonRequest("eval", request);
+            }
+        }
+
+        public async Task<ApiResponse> Evaluate(params EvaluationRequest[] requests)
+        {
+            foreach (var r in requests)
+            {
+                if (r.Stream != null)
+                {
+                    throw new ArgumentException(
+                        "At least one of the given evaluation requests has stream content." +
+                        " Stream evaluation requests must be send individually.",
+                        nameof(requests));
+                }
+            }
+            AcceptOverride(PLAIN_TEXT_MIME_TYPE);
+            return await PostJsonRequest("eval", requests);
+        }
+
+        public Task<ApiResponse> Evaluate(IEnumerable<EvaluationRequest> requests)
+            => Evaluate(requests.ToArray());
+
         public async Task<IdListResponse> GetPanelIds()
             => new IdListResponse(await GetRequest("panels", PLAIN_TEXT_MIME_TYPE));
-
-        public async Task<ApiResponse> ExportAllPanels(ExportRequest exportRequest)
-            => await PostJsonRequest($"panels/export", exportRequest);
 
         public async Task<ApiResponse> GetPanelRaw(string id, string acceptMimeType = "text/plain")
             => await GetRequest($"panels/{id}/layout", new MediaTypeWithQualityHeaderValue(acceptMimeType));
@@ -279,6 +332,9 @@ namespace Boomack.Client
 
         public async Task<ApiResponse> ClearSlot(string panelId, string slotId)
             => await PostEmptyRequest($"panels/{panelId}/slots/{slotId}/clear");
+
+        public async Task<ApiResponse> ExportAllPanels(ExportRequest exportRequest)
+            => await PostJsonRequest($"panels/export", exportRequest);
 
         public async Task<ApiResponse> ExportPanel(string panelId, ExportRequest exportRequest)
             => await PostJsonRequest($"panels/{panelId}/export", exportRequest);
