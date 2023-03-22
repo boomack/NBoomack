@@ -1,6 +1,7 @@
 ﻿{
     // text types
     '*.txt': 'text/plain',
+    "*.log": 'text/plain',
 
     // markdown types for plugin core-markdown
     '*.md': 'text/markdown',
