@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Linq;
+﻿using System.Collections.Generic;
 using System.Threading.Tasks;
 using Boomack.Client;
 
@@ -18,8 +15,9 @@ namespace Boomack.Tests
         {
             var builder = ClientConfiguration.Builder
                 .UseEnvironmentVariables()
+                .WithTypeMapping("*.xyz", "application/x-y-z")
                 .WithResponseFormat(ResponseFormat.Text);
-            var boomack = builder.BuildClient(); ;
+            var boomack = builder.BuildClient();
 
             var panelTests = new PanelTests(boomack);
             await panelTests.ClearDefaultPanel();
@@ -44,6 +42,8 @@ namespace Boomack.Tests
             await Task.Delay(500);
 
             await ParallelImages(builder);
+
+            await displayTests.DisplayRemoteImage();
 
             var presetTests = new PresetTests(boomack);
             await presetTests.AddPreset();
@@ -74,6 +74,9 @@ namespace Boomack.Tests
             );
             await mediaTypeTests.DeleteMediaType();
             await mediaTypeTests.ListMediaTypes();
+
+            await mediaTypeTests.GuessDefaultMediaType();
+            await mediaTypeTests.GuessCustomMediaType();
 
             var actionTests = new BoomackActionTests(boomack);
             await actionTests.AddAction();

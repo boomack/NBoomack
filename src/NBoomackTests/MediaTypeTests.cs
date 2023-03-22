@@ -1,9 +1,7 @@
-﻿using Boomack.Client;
-using Boomack.Client.Model;
-using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using System;
 using System.Threading.Tasks;
+using Boomack.Client;
+using Boomack.Client.Model;
 
 namespace Boomack.Tests
 {
@@ -35,11 +33,26 @@ namespace Boomack.Tests
             await boomack.UpdateMediaType(TEST_MIME_TYPE, new MediaType
             {
                 Text = true,
-                Options = new DisplayOptions { Background = "rgb(200, 220, 255)" },
+                Options = new DisplayOptions { Background = "${secondary}" },
             }));
 
         public async Task DeleteMediaType() => Print("Delete Media Type",
             await boomack.DeleteMediaType(TEST_MIME_TYPE));
 
+        public async Task GuessDefaultMediaType() => Print("Guess Default Media Type",
+            await boomack.Display(builder => builder
+                .Target(slot: "left")
+                .Url(new Uri("http://not-existant/test.png"))
+                .WithMediaTypeFromUrlPath()
+                .Debug(true)
+                .Build()));
+
+        public async Task GuessCustomMediaType() => Print("Guess Custom Media Type",
+            await boomack.Display(builder => builder
+                .Target(slot: "right")
+                .Url(new Uri("http://not-existant/test.xyz"))
+                .WithMediaTypeFromUrlPath()
+                .Debug(true)
+                .Build()));
     }
 }

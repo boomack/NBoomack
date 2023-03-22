@@ -1,6 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Text;
 using System.Threading.Tasks;
 using Boomack.Client.Model;
 using Boomack.Client.Responses;
@@ -12,7 +10,7 @@ namespace Boomack.Client
         public static async Task<ApiResponse> Display(
             this BoomackClient boomack, Action<IDisplayRequestBuilder> requestCreator)
         {
-            var builder = DisplayRequest.Builder;
+            var builder = DisplayRequest.BuilderFor(boomack);
             requestCreator(builder);
             var request = builder.Build();
             return await boomack.Display(request);

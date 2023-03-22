@@ -87,6 +87,7 @@ namespace Boomack.Client
                 ResponseFormat = config.ResponseFormat,
                 RequestTimeout = config.RequestTimeout,
                 Token = config.Token,
+                TypeMapping = new Dictionary<string, string>(config.TypeMapping),
             };
         }
     }

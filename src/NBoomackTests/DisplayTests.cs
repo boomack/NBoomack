@@ -75,7 +75,7 @@ namespace Boomack.Tests
                         };
                     })
                 .Target(slot: "left")
-                .Debug(false)
+                .WithTitle("Vega Lite plot")
                 .Build()));
 
         public async Task DisplayRandomImageBlob() => Print("Display Image",
@@ -92,6 +92,14 @@ namespace Boomack.Tests
                 .WithTitle("streamed image")
                 .ImageStream(new Size(512, 512), PaintLines)
                 .Configure(options => { options.Cache = CacheMode.Memory; })
+                .Build()));
+
+        public async Task DisplayRemoteImage() => Print("Display remote Image",
+            await boomack.Display(DisplayRequest.Builder
+                .Target(slot: "left")
+                .WithTitle("remote image")
+                .Url(new Uri("https://bit.ly/3tgSmpM"))
+                .ProbeUrlMediaType()
                 .Build()));
 
         private void PaintLines(Graphics g, Size s)

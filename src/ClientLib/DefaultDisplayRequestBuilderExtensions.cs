@@ -1,14 +1,51 @@
-﻿using Boomack.Client.Model;
-using Newtonsoft.Json;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Text;
+using Boomack.Client.Model;
+using Newtonsoft.Json;
 
 namespace Boomack.Client
 {
     public static class DefaultDisplayRequestBuilderExtensions
     {
+        #region Media Types
+
+        private static string LookupMediaType(IDisplayRequestBuilder builder, string filename, string mainType = null)
+            => (builder as DisplayRequestBuilder)?.LookupMediaType(filename, mainType);
+
+        public static IDisplayRequestBuilder WithMediaTypeFromFilename(
+            this IDisplayRequestBuilder builder, string path, string mainType = null)
+        {
+            var mediaType = LookupMediaType(builder, path, mainType);
+            return mediaType == null
+                ? builder
+                : builder.AsMediaType(mediaType);
+        }
+
+        public static IDisplayRequestBuilder WithMediaTypeFromUrlPath(
+            this IDisplayRequestBuilder builder)
+        {
+            var url = builder.Build().Src ?? throw new NotSupportedException(
+                    $"Content URL must be set before calling {nameof(WithMediaTypeFromUrlPath)}()");
+            var mediaType = LookupMediaType(builder, url.AbsolutePath);
+            return mediaType == null
+                ? builder
+                : builder.AsMediaType(mediaType);
+        }
+
+        public static IDisplayRequestBuilder ProbeUrlMediaType(
+            this IDisplayRequestBuilder builder, TimeSpan? timeout = null)
+        {
+            var url = builder.Build().Src ?? throw new NotSupportedException(
+                    $"Content URL must be set before calling {nameof(ProbeUrlMediaType)}()");
+            var probedMediaType = MediaTypeProbing.ProbeMediaType(url, timeout);
+            return probedMediaType != null
+                ? builder.AsMediaType(probedMediaType)
+                : builder;
+        }
+
+        #endregion
+
         #region Display Content
 
         public static IDisplayRequestBuilder Json<T>(
@@ -94,8 +131,9 @@ namespace Boomack.Client
                 mediaControls: mediaControls, autoplay: autoplay, loop: loop, muted: muted);
 
         public static IDisplayRequestBuilder ServerFile(
-            this IDisplayRequestBuilder builder, string path, string contentType = "application/octet-stream") => builder
-            .Url(new Uri("file:///" + path, UriKind.Absolute), contentType);
+            this IDisplayRequestBuilder builder, string path, string contentType = null) => builder
+            .Url(new Uri("file:///" + path, UriKind.Absolute),
+                contentType ?? LookupMediaType(builder, path) ?? "application/octet-stream");
 
         public static IDisplayRequestBuilder ServerTextFile(
             this IDisplayRequestBuilder builder, string path) => builder
@@ -114,7 +152,7 @@ namespace Boomack.Client
         public static IDisplayRequestBuilder ServerImageFile(
             this IDisplayRequestBuilder builder, string path, string contentType = null,
             ScaleMode? scale = null, Alignment? align = null, CacheMode? cache = null) => builder
-            .ServerFile(path, contentType ?? GuessImageType(path))
+            .ServerFile(path, contentType ?? LookupMediaType(builder, path, "image") ?? "image/x-unknown")
             .Configure(options =>
             {
                 options.Cache = cache;
@@ -126,7 +164,7 @@ namespace Boomack.Client
             this IDisplayRequestBuilder builder, string path, string contentType = null,
             CacheMode? cache = null,
             bool? mediaControls = null, bool? autoplay = true, bool? loop = null) => builder
-            .ServerFile(path, contentType ?? GuessAudioType(path))
+            .ServerFile(path, contentType ?? LookupMediaType(builder, path, "audio") ?? "audio/x-unknown")
             .Configure(options =>
             {
                 options.Cache = cache;
@@ -142,7 +180,7 @@ namespace Boomack.Client
             this IDisplayRequestBuilder builder, string path, string contentType = null,
             ScaleMode? scale = null, Alignment? align = null, CacheMode? cache = null,
             bool? mediaControls = null, bool? autoplay = true, bool? loop = null, bool? muted = null) => builder
-            .ServerFile(path, contentType ?? GuessVideoType(path))
+            .ServerFile(path, contentType ?? LookupMediaType(builder, path, "video") ?? "video/x-unknown")
             .Configure(options =>
             {
                 options.Cache = cache;
@@ -158,11 +196,11 @@ namespace Boomack.Client
             });
 
         public static IDisplayRequestBuilder LocalFile(
-            this IDisplayRequestBuilder builder, string path, string contentType = "application/octet-stream", CacheMode? cacheMode = null)
+            this IDisplayRequestBuilder builder, string path, string contentType = null, CacheMode? cacheMode = null)
         {
             var s = File.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read);
             return builder
-                .Stream(s, contentType)
+                .Stream(s, contentType ?? LookupMediaType(builder, path) ?? "application/octet-stream")
                 .WithCache(cacheMode);
         }
 
@@ -183,7 +221,7 @@ namespace Boomack.Client
         public static IDisplayRequestBuilder LocalImageFile(
             this IDisplayRequestBuilder builder, string path, string contentType = null,
             ScaleMode? scale = null, Alignment? align = null, CacheMode? cache = null) => builder
-            .LocalFile(path, contentType ?? GuessImageType(path))
+            .LocalFile(path, contentType ?? LookupMediaType(builder, path, "image") ?? "image/x-unknown")
             .Configure(options =>
             {
                 options.Cache = cache;
@@ -195,7 +233,7 @@ namespace Boomack.Client
             this IDisplayRequestBuilder builder, string path, string contentType = null,
             CacheMode? cache = null,
             bool? mediaControls = null, bool? autoplay = true, bool? loop = null) => builder
-            .LocalFile(path, contentType ?? GuessAudioType(path))
+            .LocalFile(path, contentType ?? LookupMediaType(builder, path, "audio") ?? "audio/x-unknown")
             .Configure(options =>
             {
                 options.Cache = cache;
@@ -211,7 +249,7 @@ namespace Boomack.Client
             this IDisplayRequestBuilder builder, string path, string contentType = null,
             ScaleMode? scale = null, Alignment? align = null, CacheMode? cache = null,
             bool? mediaControls = null, bool? autoplay = true, bool? loop = null, bool? muted = null) => builder
-            .LocalFile(path, contentType ?? GuessVideoType(path))
+            .LocalFile(path, contentType ?? LookupMediaType(builder, path, "video") ?? "video/x-unknown")
             .Configure(options =>
             {
                 options.Cache = cache;
@@ -254,39 +292,6 @@ namespace Boomack.Client
                     return "image/tiff";
                 case CommonImageType.Wmf:
                     return "image/wmf";
-                default:
-                    return "image/x-unknown";
-            }
-        }
-
-        private static string GuessImageType(string path)
-        {
-            switch (Path.GetExtension(path)?.ToLowerInvariant())
-            {
-                case ".jpg":
-                case ".jpeg":
-                    return "image/jpeg";
-                case ".png":
-                    return "image/png";
-                case ".gif":
-                    return "image/gif";
-                case ".svg":
-                    return "image/svg+xml";
-                case ".tif":
-                case ".tiff":
-                    return "image/tiff";
-                case ".heif":
-                    return "image/heif";
-                case ".heic":
-                    return "image/heic";
-                case ".bmp":
-                    return "image/bmp";
-                case ".jp2":
-                    return "image/jp2";
-                case ".wmf":
-                    return "image/wmf";
-                case ".emf":
-                    return "image/emf";
                 default:
                     return "image/x-unknown";
             }
@@ -335,55 +340,6 @@ namespace Boomack.Client
             }
         }
 
-        private static string GuessAudioType(string path)
-        {
-            switch (Path.GetExtension(path)?.ToLowerInvariant())
-            {
-                case ".mp3":
-                case ".mpa":
-                    return "audio/mpeg";
-                case ".m4a":
-                case ".mp4":
-                    return "audio/mp4";
-                case ".aac":
-                    return "audio/aac";
-                case ".wma":
-                    return "audio/x-ms-wma";
-                case ".ac3":
-                    return "audio/ac3";
-                case ".oga":
-                case ".ogg":
-                    return "audio/ogg";
-                case ".opus":
-                    return "audio/opus";
-                case ".weba":
-                case ".webm":
-                    return "audio/webm";
-                case ".flac":
-                    return "audio/flac";
-                case ".wav":
-                    return "audio/wav";
-                case ".3gp":
-                    return "audio/3gpp";
-                case ".3g2":
-                    return "audio/3gpp2";
-                case ".vox":
-                    return "audio/voxware";
-                case ".mid":
-                case ".midi":
-                    return "audio/x-midi";
-                case ".au":
-                case ".snd":
-                    return "audio/basic";
-                case ".aif":
-                case ".aiff":
-                case ".aifc":
-                    return "audio/x-aiff";
-                default:
-                    return "audio/x-unknown";
-            }
-        }
-
         private static string GetCommonVideoType(CommonVideoType type)
         {
             switch (type)
@@ -414,46 +370,6 @@ namespace Boomack.Client
                     return "video/webm";
                 case CommonVideoType.Wmv:
                     return "video/x-ms-wmv";
-                default:
-                    return "video/x-unknown";
-            }
-        }
-
-        private static string GuessVideoType(string path)
-        {
-            switch (Path.GetExtension(path)?.ToLowerInvariant())
-            {
-                case ".avi":
-                    return "video/x-msvideo";
-                case ".wmv":
-                    return "video/x-ms-wmv";
-                case ".mp4":
-                    return "video/mp4";
-                case ".mpv":
-                    return "video/mpv";
-                case ".flv":
-                    return "video/x-flv";
-                case ".mpg":
-                case ".mpeg":
-                    return "video/mpeg";
-                case ".ts":
-                    return "video/MP2T";
-                case ".mov":
-                    return "video/quicktime";
-                case ".webm":
-                    return "video/webm";
-                case ".ogv":
-                case ".ogg":
-                    return "video/ogg";
-                case ".3gp":
-                    return "video/3gpp";
-                case ".3g2":
-                    return "video/3gpp2";
-                case ".mpjg":
-                case ".mjpeg":
-                    return "video/JPEG";
-                case ".mj2":
-                    return "video/mj2";
                 default:
                     return "video/x-unknown";
             }

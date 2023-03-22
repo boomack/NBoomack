@@ -25,9 +25,11 @@ namespace Boomack.Client
         private static readonly MediaTypeWithQualityHeaderValue PLAIN_TEXT_MIME_TYPE
             = new MediaTypeWithQualityHeaderValue("text/plain");
 
-        private Uri ApiUrl { get; set; }
+        private readonly Uri _apiUrl;
 
-        private readonly HttpClient httpClient;
+        private readonly MediaTypeMapping _typeMapping;
+
+        private readonly HttpClient _httpClient;
 
         private static readonly JsonSerializerSettings jsonSettings = new JsonSerializerSettings
         {
@@ -64,11 +66,14 @@ namespace Boomack.Client
             var builder = new UriBuilder(config.ServerUrl);
             if (!builder.Path.EndsWith("/")) builder.Path += "/";
             builder.Path += "v1/";
-            ApiUrl = builder.Uri;
+            _apiUrl = builder.Uri;
+
+            // setup type mapping
+            _typeMapping = new MediaTypeMapping(config.TypeMapping);
 
             // setup HTTP client
-            httpClient = new HttpClient(new ApiRequestHandler(config));
-            httpClient.Timeout = config.RequestTimeout;
+            _httpClient = new HttpClient(new ApiRequestHandler(config));
+            _httpClient.Timeout = config.RequestTimeout;
         }
 
         private bool isDisposed;
@@ -84,22 +89,27 @@ namespace Boomack.Client
             if (isDisposed) return;
             if (disposing)
             {
-                httpClient.Dispose();
+                _httpClient.Dispose();
             }
             isDisposed = true;
         }
 
         private Uri BuildUrl(string route)
         {
-            var builder = new UriBuilder(ApiUrl);
+            var builder = new UriBuilder(_apiUrl);
             builder.Path += route;
             return builder.Uri;
         }
 
+        public string LookupMediaType(string filename, string mainType = null)
+            => mainType == null
+                ? _typeMapping.LookupMediaType(filename)
+                : _typeMapping.LookupMediaType(filename, mainType);
+
         public static string SerializeToJson(object o, bool compact = false)
             => JsonConvert.SerializeObject(o, compact ? compactJsonSettings : jsonSettings);
 
-        private static readonly UTF8Encoding utf8 = new UTF8Encoding(false);
+        private static readonly UTF8Encoding utf8 = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
 
         public static string EncodeUtf8StringToBase64(string s) => Convert.ToBase64String(utf8.GetBytes(s));
 
@@ -117,7 +127,7 @@ namespace Boomack.Client
 
         private void AcceptOverride(MediaTypeWithQualityHeaderValue mimeType)
         {
-            var acceptedTypes = httpClient.DefaultRequestHeaders.Accept;
+            var acceptedTypes = _httpClient.DefaultRequestHeaders.Accept;
             acceptedTypes.Clear();
             if (mimeType != null) acceptedTypes.Add(mimeType);
         }
@@ -127,7 +137,7 @@ namespace Boomack.Client
             AcceptOverride(accept);
             var clock = new Stopwatch();
             clock.Start();
-            var response = await httpClient.GetAsync(BuildUrl(route), HttpCompletionOption.ResponseHeadersRead);
+            var response = await _httpClient.GetAsync(BuildUrl(route), HttpCompletionOption.ResponseHeadersRead);
             var responseTime = clock.Elapsed;
             clock.Restart();
             var body = await response.Content.ReadAsStringAsync();
@@ -145,7 +155,7 @@ namespace Boomack.Client
             var content = Serialize(payload);
             var serializationTime = clock.Elapsed;
             clock.Restart();
-            var response = await httpClient.PostAsync(BuildUrl(route), content);
+            var response = await _httpClient.PostAsync(BuildUrl(route), content);
             var responseTime = clock.Elapsed;
             clock.Restart();
             var body = await response.Content.ReadAsStringAsync();
@@ -162,7 +172,7 @@ namespace Boomack.Client
             var content = new StreamContent(stream);
             foreach (var header in headers) content.Headers.Add(header.Key, header.Value);
             clock.Start();
-            var response = await httpClient.PostAsync(BuildUrl(route), content);
+            var response = await _httpClient.PostAsync(BuildUrl(route), content);
             var responseTime = clock.Elapsed;
             stream.Dispose();
             clock.Restart();
@@ -179,7 +189,7 @@ namespace Boomack.Client
             var clock = new Stopwatch();
             var content = new ByteArrayContent(Array.Empty<byte>());
             clock.Start();
-            var response = await httpClient.PostAsync(BuildUrl(route), content);
+            var response = await _httpClient.PostAsync(BuildUrl(route), content);
             var responseTime = clock.Elapsed;
             clock.Restart();
             var body = await response.Content.ReadAsStringAsync();
@@ -197,7 +207,7 @@ namespace Boomack.Client
             var content = Serialize(payload);
             var serializationTime = clock.Elapsed;
             clock.Restart();
-            var response = await httpClient.PutAsync(BuildUrl(route), content);
+            var response = await _httpClient.PutAsync(BuildUrl(route), content);
             var responseTime = clock.Elapsed;
             clock.Restart();
             var body = await response.Content.ReadAsStringAsync();
@@ -212,7 +222,7 @@ namespace Boomack.Client
             AcceptOverride(PLAIN_TEXT_MIME_TYPE);
             var clock = new Stopwatch();
             clock.Start();
-            var response = await httpClient.DeleteAsync(BuildUrl(route));
+            var response = await _httpClient.DeleteAsync(BuildUrl(route));
             var responseTime = clock.Elapsed;
             clock.Restart();
             var body = await response.Content.ReadAsStringAsync();

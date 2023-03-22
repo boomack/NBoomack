@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Boomack.Client
 {
-    public partial class ClientConfiguration
+    public class ClientConfiguration
     {
         public Uri ServerUrl { get; set; }
 
@@ -27,7 +27,8 @@ namespace Boomack.Client
 
         public string Token { get; set; }
 
-        public IDictionary<string, string> TypeMapping { get; set; } = new Dictionary<string, string>();
+        public IDictionary<string, string> TypeMapping { get; set; } 
+            = new Dictionary<string, string>(DefaultMediaTypeMapping.LoadMapping());
 
         public static BoomackClientBuilder Builder { get => new BoomackClientBuilder(); }
     }

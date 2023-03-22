@@ -19,6 +19,8 @@ namespace Boomack.Client.Model
 
         IDisplayRequestBuilder Stream(Stream stream, string contentType = "application/octet-stream");
 
+        IDisplayRequestBuilder AsMediaType(string contentType);
+
         IDisplayRequestBuilder WithPreset(string presetId);
 
         IDisplayRequestBuilder Configure(Action<DisplayOptions> configurer);

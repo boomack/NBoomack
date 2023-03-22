@@ -39,5 +39,8 @@ namespace Boomack.Client.Model
 
         public static IDisplayRequestBuilder Builder => new DisplayRequestBuilder();
 
+        public static IDisplayRequestBuilder BuilderFor(BoomackClient client)
+            => new DisplayRequestBuilder(client.LookupMediaType);
+
     }
 }
