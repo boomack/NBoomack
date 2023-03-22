@@ -66,7 +66,8 @@ namespace Boomack.Client
         private static string ResolveConfigFileExtension(string path)
         {
             if (File.Exists(path)) return path;
-            if (Path.GetExtension(path) != string.Empty) return null;
+            if (Path.GetExtension(path) != string.Empty 
+                && Path.GetExtension(path) != Path.GetFileName(path)) return null;
             if (File.Exists(path + ".json")) return path + ".json";
             if (File.Exists(path + ".yaml")) return path + ".yaml";
             if (File.Exists(path + ".yml")) return path + ".yml";
