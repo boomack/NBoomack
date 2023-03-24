@@ -14,9 +14,39 @@ using Newtonsoft.Json.Serialization;
 
 namespace Boomack.Client
 {
+    /// <summary>
+    /// This class is the actual Boomack API client.
+    /// 
+    /// It is instantiated with a <see cref="ClientConfiguration"/>
+    /// and features two groups of methods:
+    /// 
+    /// 1. API methods
+    /// 2. Low-level methods
+    /// 
+    /// The API methods represent all the HTTP routes of the Boomack API.
+    /// 
+    /// The low-level methods are the foundation for the API methods
+    /// and you usually will not use them directly.
+    /// However, in case the Boomack Server has evolved with
+    /// some API routes, not supported by this library yet,
+    /// the low-level methods might be a good way to access
+    /// them without falling back to a bare `HttpClient`.
+    /// </summary>
     public class BoomackClient : IDisposable
     {
-
+        /// <summary>
+        /// The entry point for the fluent API for building a client.
+        /// 
+        /// Call the extension method
+        /// <see cref="BoomackClientBuilderExtensions.BuildClient(IBoomackClientBuilder)"/>
+        /// to create the client from the builder.
+        /// </summary>
+        /// <example><code>
+        /// var client = BoomackClient.Builder
+        ///     .For("http://my-server:3000")
+        ///     .WithToken("&lt;SECRET API TOKEN&gt;")
+        ///     .BuildClient();
+        /// </code></example>
         public static IBoomackClientBuilder Builder => new BoomackClientBuilder();
 
         private static readonly MediaTypeWithQualityHeaderValue JSON_MIME_TYPE
@@ -58,6 +88,11 @@ namespace Boomack.Client
             },
         };
 
+        /// <summary>
+        /// Create a new client with the given configuration.
+        /// </summary>
+        /// <param name="config">The configuration for the new client</param>
+        /// <exception cref="ArgumentNullException">If the configuration is <c>null</c>.</exception>
         public BoomackClient(ClientConfiguration config)
         {
             if (config == null) throw new ArgumentNullException(nameof(config));
@@ -76,6 +111,10 @@ namespace Boomack.Client
             _httpClient.Timeout = config.RequestTimeout;
         }
 
+        /// <summary>
+        /// Create a new client with the
+        /// <see cref="ClientConfiguration.Default">default configuration</see>.
+        /// </summary>
         public BoomackClient()
             : this(ClientConfiguration.Default)
         {
@@ -83,6 +122,9 @@ namespace Boomack.Client
 
         private bool isDisposed;
 
+        /// <summary>
+        /// Dispose of the underlying `HttpClient`.
+        /// </summary>
         public void Dispose()
         {
             Dispose(true);
@@ -106,19 +148,56 @@ namespace Boomack.Client
             return builder.Uri;
         }
 
+        /// <summary>
+        /// Use the media type mapping from the client configuration,
+        /// to find a media type for the given filename.
+        /// 
+        /// If the <paramref name="mainType"/> is set,
+        /// only mapping for media types with the given main type
+        /// are considered.
+        /// </summary>
+        /// <param name="filename">A filename or a path</param>
+        /// <param name="mainType">A main media type like `"text"` or `"image"` to restrict the search</param>
+        /// <returns>The media type or `null`</returns>
+        /// <example><code>
+        /// client.LookupMediaType(&quot;C:\\Users\\Me\\Pictures\\vacation.jpeg&quot;)
+        /// </code></example>
+        /// <example><code>
+        /// client.LookupMediaType(&quot;C:\\Users\\Me\\some-file.log&quot;, &quot;text&quot;)
+        /// </code></example>
         public string LookupMediaType(string filename, string mainType = null)
             => mainType == null
                 ? _typeMapping.LookupMediaType(filename)
                 : _typeMapping.LookupMediaType(filename, mainType);
 
+        /// <summary>
+        /// Convenience method for serializing an object to JSON
+        /// with the JSON library used by the client itself.
+        /// </summary>
+        /// <param name="o">An object</param>
+        /// <param name="compact">A flag to activate compact JSON formatting without indentation</param>
+        /// <returns>The serialization result</returns>
         public static string SerializeToJson(object o, bool compact = false)
             => JsonConvert.SerializeObject(o, compact ? compactJsonSettings : jsonSettings);
 
         private static readonly UTF8Encoding utf8 = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
 
-        public static string EncodeUtf8StringToBase64(string s) => Convert.ToBase64String(utf8.GetBytes(s));
-
+        /// <summary>
+        /// Convenience method for deserializing the given JSON into an object
+        /// with the JSON library used by the client itself.
+        /// </summary>
+        /// <typeparam name="T">The type of the expected object</typeparam>
+        /// <param name="json">The JSON encoded data</param>
+        /// <returns>The deserialized object</returns>
         public static T DeserializeFromJson<T>(string json) => JsonConvert.DeserializeObject<T>(json, jsonSettings);
+
+        /// <summary>
+        /// Encode a given string with UTF8 into a byte sequence first
+        /// and then encode the byte sequence with BASE64 into a string again.
+        /// </summary>
+        /// <param name="s">The string to encode</param>
+        /// <returns>The BASE64 encoded data</returns>
+        public static string EncodeUtf8StringToBase64(string s) => Convert.ToBase64String(utf8.GetBytes(s));
 
         private HttpContent Serialize(object payload)
         {
@@ -137,6 +216,13 @@ namespace Boomack.Client
             if (mimeType != null) acceptedTypes.Add(mimeType);
         }
 
+        /// <summary>
+        /// Low-level method for a GET request
+        /// to the Boomack HTTP API.
+        /// </summary>
+        /// <param name="route">The API route</param>
+        /// <param name="accept">The accepted response type</param>
+        /// <returns>The response object</returns>
         public async Task<ApiResponse> GetRequest(string route, MediaTypeWithQualityHeaderValue accept)
         {
             AcceptOverride(accept);
@@ -152,6 +238,13 @@ namespace Boomack.Client
                 new ResponseStats(TimeSpan.Zero, responseTime, transmissionTime));
         }
 
+        /// <summary>
+        /// Low-level method for a POST request with a JSON body
+        /// to the Boomack HTTP API.
+        /// </summary>
+        /// <param name="route">The API route</param>
+        /// <param name="payload">The object to serialize as JSON for the body</param>
+        /// <returns>The response object</returns>
         public async Task<ApiResponse> PostJsonRequest(string route, object payload)
         {
             AcceptOverride(PLAIN_TEXT_MIME_TYPE);
@@ -170,6 +263,14 @@ namespace Boomack.Client
                 new ResponseStats(serializationTime, responseTime, transmissionTime));
         }
 
+        /// <summary>
+        /// Low-level method for a POST request with the body from a stream
+        /// to the Boomack HTTP API.
+        /// </summary>
+        /// <param name="route">The API route</param>
+        /// <param name="stream">The stream to read the body from</param>
+        /// <param name="headers">A dictionary with HTTP headers</param>
+        /// <returns>The response object</returns>
         public async Task<ApiResponse> PostStreamRequest(string route, Stream stream, IDictionary<string, string> headers)
         {
             AcceptOverride(PLAIN_TEXT_MIME_TYPE);
@@ -188,6 +289,12 @@ namespace Boomack.Client
                 new ResponseStats(TimeSpan.Zero, responseTime, transmissionTime));
         }
 
+        /// <summary>
+        /// Low-level method for a POST request with an empty body
+        /// to the Boomack HTTP API.
+        /// </summary>
+        /// <param name="route">The API route</param>
+        /// <returns>The response object</returns>
         public async Task<ApiResponse> PostEmptyRequest(string route)
         {
             AcceptOverride(PLAIN_TEXT_MIME_TYPE);
@@ -204,6 +311,13 @@ namespace Boomack.Client
                 new ResponseStats(TimeSpan.Zero, responseTime, transmissionTime));
         }
 
+        /// <summary>
+        /// Low-level method for a PUT request with a JSON body
+        /// to the Boomack HTTP API.
+        /// </summary>
+        /// <param name="route">The API route</param>
+        /// <param name="payload">The object to serialize as JSON for the bod</param>
+        /// <returns>The response object</returns>
         public async Task<ApiResponse> PutJsonRequest(string route, object payload)
         {
             AcceptOverride(PLAIN_TEXT_MIME_TYPE);
@@ -222,6 +336,12 @@ namespace Boomack.Client
                 new ResponseStats(serializationTime, responseTime, transmissionTime));
         }
 
+        /// <summary>
+        /// Low-level method for a DELETE request
+        /// to the Boomack HTTP API.
+        /// </summary>
+        /// <param name="route">The API route</param>
+        /// <returns>The response object</returns>
         public async Task<ApiResponse> DeleteRequest(string route)
         {
             AcceptOverride(PLAIN_TEXT_MIME_TYPE);
@@ -237,6 +357,11 @@ namespace Boomack.Client
                 new ResponseStats(TimeSpan.Zero, responseTime, transmissionTime));
         }
 
+        /// <summary>
+        /// Send a display request.
+        /// </summary>
+        /// <param name="request">The display request</param>
+        /// <returns>The response object</returns>
         public async Task<ApiResponse> Display(DisplayRequest request)
         {
             AcceptOverride(PLAIN_TEXT_MIME_TYPE);
@@ -272,6 +397,17 @@ namespace Boomack.Client
             }
         }
 
+        /// <summary>
+        /// Send multiple display requests.
+        /// 
+        /// Multiple display requests must be encoded as JSON.
+        /// Therefore, display requests with <see cref="DisplayRequest.Stream"/>
+        /// set are not allowed in this method.
+        /// Use <see cref="Display(DisplayRequest)"/> instead.
+        /// </summary>
+        /// <param name="requests">An array with display requests</param>
+        /// <returns>The response object</returns>
+        /// <exception cref="ArgumentException">If one of the display requests uses a stream source</exception>
         public async Task<ApiResponse> Display(params DisplayRequest[] requests)
         {
             foreach (var r in requests)
@@ -288,9 +424,25 @@ namespace Boomack.Client
             return await PostJsonRequest("display", requests);
         }
 
+        /// <summary>
+        /// Send multiple display requests.
+        /// 
+        /// Multiple display requests must be encoded as JSON.
+        /// Therefore, display requests with <see cref="DisplayRequest.Stream"/>
+        /// set are not allowed in this method.
+        /// Use <see cref="Display(DisplayRequest)"/> instead.
+        /// </summary>
+        /// <param name="requests">An enumerable with display requests</param>
+        /// <returns>The response object</returns>
+        /// <exception cref="ArgumentException">If one of the display requests uses a stream source</exception>
         public Task<ApiResponse> Display(IEnumerable<DisplayRequest> requests) 
             => Display(requests.ToArray());
 
+        /// <summary>
+        /// Send an evaluation request.
+        /// </summary>
+        /// <param name="request">The evaluation request</param>
+        /// <returns>The API response</returns>
         public async Task<ApiResponse> Evaluate(EvaluationRequest request)
         {
             AcceptOverride(PLAIN_TEXT_MIME_TYPE);
@@ -308,6 +460,17 @@ namespace Boomack.Client
             }
         }
 
+        /// <summary>
+        /// Send one or more evaluation requests.
+        /// 
+        /// Multiple evaluation requests must be encoded as JSON.
+        /// Therefore, evaluation requests with <see cref="EvaluationRequest.Stream"/>
+        /// set are not allowed in this method.
+        /// Use <see cref="Evaluate(EvaluationRequest)"/> instead.
+        /// </summary>
+        /// <param name="requests">An array with evaluation requests</param>
+        /// <returns>The API response</returns>
+        /// <exception cref="ArgumentException">If one of the evaluation requests uses a stream source</exception>
         public async Task<ApiResponse> Evaluate(params EvaluationRequest[] requests)
         {
             foreach (var r in requests)
@@ -324,6 +487,17 @@ namespace Boomack.Client
             return await PostJsonRequest("eval", requests);
         }
 
+        /// <summary>
+        /// Send one or more evaluation requests.
+        /// 
+        /// Multiple evaluation requests must be encoded as JSON.
+        /// Therefore, evaluation requests with <see cref="EvaluationRequest.Stream"/>
+        /// set are not allowed in this method.
+        /// Use <see cref="Evaluate(EvaluationRequest)"/> instead.
+        /// </summary>
+        /// <param name="requests">An enumerable with evaluation requests</param>
+        /// <returns>The API response</returns>
+        /// <exception cref="ArgumentException">If one of the evaluation requests uses a stream source</exception>
         public Task<ApiResponse> Evaluate(IEnumerable<EvaluationRequest> requests)
             => Evaluate(requests.ToArray());
 
