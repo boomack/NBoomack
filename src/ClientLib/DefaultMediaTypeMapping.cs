@@ -7,7 +7,7 @@ using Newtonsoft.Json;
 
 namespace Boomack.Client
 {
-    internal static class DefaultMediaTypeMapping
+    public static class DefaultMediaTypeMapping
     {
         private static MediaTypeMapping _instance = null;
 
@@ -22,7 +22,7 @@ namespace Boomack.Client
             }
         }
 
-        public static MediaTypeMapping Instance
+        internal static MediaTypeMapping Instance
         {
             get
             {

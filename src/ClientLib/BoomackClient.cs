@@ -76,6 +76,11 @@ namespace Boomack.Client
             _httpClient.Timeout = config.RequestTimeout;
         }
 
+        public BoomackClient()
+            : this(ClientConfiguration.Default)
+        {
+        }
+
         private bool isDisposed;
 
         public void Dispose()

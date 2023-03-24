@@ -5,6 +5,27 @@ namespace Boomack.Client
 {
     public class ClientConfiguration
     {
+        private static ClientConfiguration defaultInstance;
+
+        public static ClientConfiguration Default
+        {
+            get
+            {
+                if (defaultInstance == null)
+                {
+                    defaultInstance = new ClientConfiguration()
+                    {
+                        ServerUrl = new Uri("http://localhost:3000"),
+                        RequestTimeout = TimeSpan.FromSeconds(20),
+                        ResponseFormat = ResponseFormat.Text,
+                        Token = null,
+                        TypeMapping = DefaultMediaTypeMapping.LoadMapping(),
+                    };
+                }
+                return defaultInstance;
+            }
+        }
+
         public Uri ServerUrl { get; set; }
 
         public ResponseFormat ResponseFormat { get; set; }
