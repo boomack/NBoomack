@@ -1,0 +1,59 @@
+stages:
+  - build
+  - publish
+  - link
+
+build:docs:
+  stage: build
+  image: mcr.microsoft.com/dotnet/sdk:6.0
+  cache:
+    - key: $CI_JOB_NAME-$CI_COMMIT_REF_SLUG
+      paths:
+        - '*/*/obj/project.assets.json'
+        - '*/*/obj/*.csproj.nuget.*'
+        - '.nuget'
+  before_script:
+    - if [ -d ./.nuget ]; then mkdir -p /root/.nuget && cp -r ./.nuget/* /root/.nuget/; fi
+    - dotnet tool restore
+    - export VERSION=$(grep -oPm1 "(?<=<Version>)[^<]+" < src/ClientLib/NBoomackClient.csproj)
+  script:
+    - echo "Building docs for v${VERSION} ..."
+    - pushd docfx && dotnet docfx ./docfx.json && pushd
+  after_script:
+    - if [ -d /root/.nuget ]; then mkdir -p ./.nuget && cp -r /root/.nuget/* ./.nuget/; fi
+  artifacts:
+    paths:
+      - docs
+    when: on_success
+    expire_in: "14 days"
+
+publish:docs:
+  stage: publish
+  rules:
+    - when: manual
+      allow_failure: true
+  image: mastersign/ftp
+  before_script:
+    - export VERSION=$(grep -oPm1 "(?<=<Version>)[^<]+" < src/ClientLib/NBoomackClient.csproj)
+  script:
+    - echo "Uploading docs for v${VERSION} to ${DOCS_FTP_USER}@${DOCS_FTP_HOST}"
+    - >
+      lftp -u ${DOCS_FTP_USER},${DOCS_FTP_PASSWORD}
+      -e "mirror -R ./docs/ /client/NBoomackClient/${VERSION}/; quit"
+      ${DOCS_FTP_HOST}
+
+link:docs-as-latest:
+  stage: link
+  rules:
+    - when: manual
+      allow_failure: true
+  image: mastersign/ftp
+  before_script:
+    - export VERSION=$(grep -oPm1 "(?<=<Version>)[^<]+" < src/ClientLib/NBoomackClient.csproj)
+  script:
+    - echo "Setting redirect to v${VERSION} as latest on ${DOCS_FTP_USER}@${DOCS_FTP_HOST}"
+    - echo "<!DOCTYPE html><html><head><meta http-equiv=\"Refresh\" content=\"0; url=${VERSION}/\"/></head><body></body></html>" > /tmp/index.html
+    - >
+      lftp -u ${DOCS_FTP_USER},${DOCS_FTP_PASSWORD}
+      -e "put -O /client/NBoomackClient/ /tmp/index.html; quit"
+      ${DOCS_FTP_HOST}
