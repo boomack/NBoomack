@@ -52,7 +52,7 @@
         ]
       }
     ],
-    "dest": "docs",
+    "dest": "../docs",
     "globalMetadata": {
       "_appName": "NBoomackClient",
       "_appLogoPath": "images/logo.svg",

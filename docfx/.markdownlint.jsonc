@@ -1,0 +1,14 @@
+{
+    "default": true,
+    "MD004": {
+        "style": "sublist"
+    },
+    // customize the allowed line length
+    "MD013": { "line_length": 110 }
+    // allow multiple headlines with the same text
+    // "MD024": false
+    // allow first line to be NOT a first-level headline
+    // "MD031": false,
+    // allow inline HTML
+    // "MD033": false,
+}
