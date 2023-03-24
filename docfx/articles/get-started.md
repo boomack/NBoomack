@@ -2,9 +2,9 @@
 
 The minimal example for displaying some content contains the following steps:
 
-1. Creating a `BoomackClient` instance with a configuration
-2. Building and sending a `DisplayRequest`
-3. Disposing the `BoomackClient` instance, e. g. with the `using` directive
+1. Creating a @Boomack.Client.BoomackClient instance with a configuration
+2. Building and sending a @Boomack.Client.Model.DisplayRequest
+3. Disposing the @Boomack.Client.BoomackClient instance, e. g. with the `using` directive
 
 ## Basic Style
 

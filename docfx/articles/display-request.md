@@ -4,10 +4,14 @@ Display requests send hyper media content to the Boomack Server for display.
 
 Content can be send in four different ways:
 
-1. As string (`DisplayRequest.Text`)
-2. As BAS64 encoded BLOB (`DisplayRequest.Data`)
-3. As source URL (`DisplayRequest.Src`)
-4. Streamed (`DisplayRequest.Stream`)
+1. As string
+  ([DisplayRequest.Text](xref:Boomack.Client.Model.DisplayRequest#Boomack_Client_Model_DisplayRequest_Text))
+2. As BAS64 encoded BLOB
+  ([DisplayRequest.Data](xref:Boomack.Client.Model.DisplayRequest#Boomack_Client_Model_DisplayRequest_Data))
+3. As source URL
+  ([DisplayRequest.Src](xref:Boomack.Client.Model.DisplayRequest#Boomack_Client_Model_DisplayRequest_Src))
+4. Streamed
+  ([DisplayRequest.Stream](xref:Boomack.Client.Model.DisplayRequest#Boomack_Client_Model_DisplayRequest_Stream))
 
 In the basic programming style, you have to decide yourself
 in what way your content is encoded.
@@ -22,10 +26,11 @@ with instructions for the Boomack Server how to process and display the content.
 * Preset IDs
 * Display Options
 
-The following examples assume you already have a configured `BoomackClient`
+The following examples assume you already have a configured
+@Boomack.Client.BoomackClient
 instance in the variable `client`.
 See [Get Started](get-started.md) if you do not know how to configure
-a `BoomackClient` instance.
+a @Boomack.Client.BoomackClient instance.
 
 ## Basic Metadata
 
@@ -214,7 +219,6 @@ var vegaLiteSpec = new
 Basic style:
 
 ```cs
-var json = Newtonsoft.Json.JsonConvert.SerializeObject(vegaLiteSpec);
 var displayOptions = new DisplayOptions();
 displayOptions["Vega"] = new
 {
@@ -223,7 +227,7 @@ displayOptions["Vega"] = new
 };
 var request = new DisplayRequest()
 {
-    Text = json,
+    Text = client.SerializeToJson(vegaLiteSpec),
     Type = "application/x-vega-lite-spec",
     Options = displayOptions,
 };
@@ -332,9 +336,10 @@ await client.Display(builder => builder
 
 ## Display Request Builder
 
-The comfort of the fluent API comes from the
-interface `IDisplayRequestBuilder` and extension methods
-from `DefaultDisplayRequestBuilderExtensions`.
+The comfort of the fluent API comes from the interface
+@Boomack.Client.Model.IDisplayRequestBuilder
+and extension methods from
+@Boomack.Client.DefaultDisplayRequestBuilderExtensions.
 
 The builder comes with convenience methods for setting metadata
 and known display options, as well as methods for specifying
@@ -374,8 +379,12 @@ You can learn more about display options
   + Pipeline Control
     - `WithTransformation(string transformation)`  
       Activates a text transformation by specifying a transformation ID.
+      You can learn more about text transformations
+      [here](https://boomack.com/docs/concepts.html#text-transformation).
     - `WithRenderer(string renderer)`  
       Activates a renderer by specifying a renderer ID.
+      You can learn more about renderers
+      [here](https://boomack.com/docs/concepts.html#renderer).
   + Code Highlight
     - `Highlight(string language)`  
       Sets the `syntax` display option.
@@ -401,7 +410,7 @@ You can learn more about display options
       Sets the `align` display option.
     - `Background(string cssBackground)`  
       Sets the `background` display option.
-  + HTML content
+  + HTML Content
     - `InFrame(bool iFrame = true)`  
       Sets the `iframe` display option.
 * Generic Configuration  

@@ -8,8 +8,12 @@ The following aspects of the Boomack API Client need configuration:
 * Response format (Text, JSON, HTML)
 * Mapping from filename patterns to media types
 
+A client configuration is represented by the class
+@Boomack.Client.ClientConfiguration.
+
 A simple client configuration with default values
-for a local server is available as `ClientConfiguration.Default`.
+for a local server is available as
+[ClientConfiguration.Default](xref:Boomack.Client.ClientConfiguration#Boomack_Client_ClientConfiguration_Default).
 It uses the following settings:
 
 * Server URL: `http://localhost:3000`
@@ -18,7 +22,7 @@ It uses the following settings:
 * Authentication Token: none
 * Media Type Mapping: Default Mapping
 
-If you instantiate a `BoomackClient` without any configuration,
+If you instantiate a @Boomack.Client.BoomackClient without any configuration,
 this default configuration is used in the background.
 
 ```cs
@@ -99,7 +103,7 @@ the variables `BOOMACK_SERVER_HOST` and `BOOMACK_SERVER_PORT`.
 
 The library comes with a set of default media type mappings.
 In the _basic style_ these can be loaded as a dictionary
-with `DefaultMediaTypeMapping.LoadMapping()`.
+with [DefaultMediaTypeMapping.LoadMapping()](xref:Boomack.Client.DefaultMediaTypeMapping#Boomack_Client_DefaultMediaTypeMapping_LoadMapping).
 In the _fluent style_ the default media type mappings are always loaded.
 
 ----
