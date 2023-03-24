@@ -48,6 +48,43 @@ namespace Boomack.Client
 
         #region Display Content
 
+        public static IDisplayRequestBuilder Url(
+            this IDisplayRequestBuilder builder, string url,
+            string contentType = "application/octet-stream", bool? iFrame = null) => builder
+            .Url(new Uri(url), contentType, iFrame);
+
+        public static IDisplayRequestBuilder Website(
+            this IDisplayRequestBuilder builder, Uri url) => builder
+                .Url(url)
+                .AsMediaType("text/html")
+                .InIFrame(true);
+
+        public static IDisplayRequestBuilder Website(
+            this IDisplayRequestBuilder builder, string url) => builder
+                .Website(new Uri(url));
+
+        public static IDisplayRequestBuilder RemoteContent(
+            this IDisplayRequestBuilder builder, Uri url, string contentType = null, bool? iFrame = null, TimeSpan? timeout = null)
+        {
+            builder.Url(url);
+            if (contentType == null)
+            {
+                contentType = LookupMediaType(builder, url.AbsolutePath)
+                    ?? MediaTypeProbing.ProbeMediaType(url, timeout);
+                if (contentType != null)
+                {
+                    builder.AsMediaType(contentType);
+                }
+            }
+            if (contentType != null) builder.AsMediaType(contentType);
+            if (iFrame.HasValue) builder.InIFrame(iFrame.Value);
+            return builder;
+        }
+
+        public static IDisplayRequestBuilder RemoteContent(
+            this IDisplayRequestBuilder builder, string url, string contentType = null, bool? iFrame = null)
+            => builder.RemoteContent(new Uri(url), contentType, iFrame);
+
         public static IDisplayRequestBuilder Json<T>(
             this IDisplayRequestBuilder builder, T data, string contentType = "application/json",
             JsonSerializerSettings jsonSettings = null) => builder
@@ -66,7 +103,7 @@ namespace Boomack.Client
         public static IDisplayRequestBuilder Image(
             this IDisplayRequestBuilder builder, Stream stream, CommonImageType type,
             ScaleMode? scale = null, Alignment? align = null, CacheMode? cache = null) => builder
-            .Stream(stream, GetCommonImageType(type))
+            .Stream(stream, GetMediaTypeFor(type))
             .Configure(options =>
             {
                 options.Cache = cache;
@@ -84,7 +121,7 @@ namespace Boomack.Client
             this IDisplayRequestBuilder builder, Stream stream, CommonAudioType type,
             CacheMode? cache = null,
             bool? mediaControls = null, bool? autoplay = true, bool? loop = null) => builder
-            .Stream(stream, GetCommonAudioType(type))
+            .Stream(stream, GetMediaTypeFor(type))
             .Configure(options =>
             {
                 options.Cache = cache;
@@ -107,7 +144,7 @@ namespace Boomack.Client
             this IDisplayRequestBuilder builder, Stream stream, CommonVideoType type,
             ScaleMode? scale = null, Alignment? align = null, CacheMode? cache = null,
             bool? mediaControls = null, bool? autoplay = true, bool? loop = null, bool? muted = null) => builder
-            .Stream(stream, GetCommonVideoType(type))
+            .Stream(stream, GetMediaTypeFor(type))
             .Configure(options =>
             {
                 options.Cache = cache;
@@ -163,7 +200,7 @@ namespace Boomack.Client
         public static IDisplayRequestBuilder ServerAudioFile(
             this IDisplayRequestBuilder builder, string path, string contentType = null,
             CacheMode? cache = null,
-            bool? mediaControls = null, bool? autoplay = true, bool? loop = null) => builder
+            bool? mediaControls = null, bool? autoplay = true, int? startPos = null, bool? loop = null) => builder
             .ServerFile(path, contentType ?? LookupMediaType(builder, path, "audio") ?? "audio/x-unknown")
             .Configure(options =>
             {
@@ -173,13 +210,14 @@ namespace Boomack.Client
             {
                 if (mediaControls.HasValue) options.mediaControls = mediaControls.Value;
                 if (autoplay.HasValue) options.autoplay = autoplay.Value;
+                if (startPos.HasValue) options.startPos = startPos.Value;
                 if (loop.HasValue) options.loop = loop.Value;
             });
 
         public static IDisplayRequestBuilder ServerVideoFile(
             this IDisplayRequestBuilder builder, string path, string contentType = null,
             ScaleMode? scale = null, Alignment? align = null, CacheMode? cache = null,
-            bool? mediaControls = null, bool? autoplay = true, bool? loop = null, bool? muted = null) => builder
+            bool? mediaControls = null, bool? autoplay = true, int? startPos = null, bool? loop = null, bool? muted = null) => builder
             .ServerFile(path, contentType ?? LookupMediaType(builder, path, "video") ?? "video/x-unknown")
             .Configure(options =>
             {
@@ -191,6 +229,7 @@ namespace Boomack.Client
             {
                 if (mediaControls.HasValue) options.mediaControls = mediaControls.Value;
                 if (autoplay.HasValue) options.autoplay = autoplay.Value;
+                if (startPos.HasValue) options.startPos = startPos.Value;
                 if (loop.HasValue) options.loop = loop.Value;
                 if (muted.HasValue) options.muted = muted.Value;
             });
@@ -232,7 +271,7 @@ namespace Boomack.Client
         public static IDisplayRequestBuilder LocalAudioFile(
             this IDisplayRequestBuilder builder, string path, string contentType = null,
             CacheMode? cache = null,
-            bool? mediaControls = null, bool? autoplay = true, bool? loop = null) => builder
+            bool? mediaControls = null, bool? autoplay = true, int? startPos = null, bool? loop = null) => builder
             .LocalFile(path, contentType ?? LookupMediaType(builder, path, "audio") ?? "audio/x-unknown")
             .Configure(options =>
             {
@@ -242,13 +281,14 @@ namespace Boomack.Client
             {
                 if (mediaControls.HasValue) options.mediaControls = mediaControls.Value;
                 if (autoplay.HasValue) options.autoplay = autoplay.Value;
+                if (startPos.HasValue) options.startPos = startPos.Value;
                 if (loop.HasValue) options.loop = loop.Value;
             });
 
         public static IDisplayRequestBuilder LocalVideoFile(
             this IDisplayRequestBuilder builder, string path, string contentType = null,
             ScaleMode? scale = null, Alignment? align = null, CacheMode? cache = null,
-            bool? mediaControls = null, bool? autoplay = true, bool? loop = null, bool? muted = null) => builder
+            bool? mediaControls = null, bool? autoplay = true, int? startPos = null, bool? loop = null, bool? muted = null) => builder
             .LocalFile(path, contentType ?? LookupMediaType(builder, path, "video") ?? "video/x-unknown")
             .Configure(options =>
             {
@@ -260,15 +300,99 @@ namespace Boomack.Client
             {
                 if (mediaControls.HasValue) options.mediaControls = mediaControls.Value;
                 if (autoplay.HasValue) options.autoplay = autoplay.Value;
+                if (startPos.HasValue) options.startPos = startPos.Value;
                 if (loop.HasValue) options.loop = loop.Value;
                 if (muted.HasValue) options.muted = muted.Value;
             });
+
+        public static IDisplayRequestBuilder RemoteImage(
+            this IDisplayRequestBuilder builder, string url, CommonImageType? type = null,
+            ScaleMode? scale = null, Alignment? align = null, CacheMode? cache = null,
+            TimeSpan? timeout = null)
+        {
+            var uri = new Uri(url);
+            var contentType = type.HasValue ? GetMediaTypeFor(type.Value) : null;
+            if (contentType == null)
+            {
+                contentType = LookupMediaType(builder, uri.AbsolutePath, "image")
+                    ?? MediaTypeProbing.ProbeMediaType(uri, timeout)
+                    ?? "image/x-unknown";
+            }
+            return builder
+                .RemoteContent(url, contentType)
+                .Configure(options =>
+                {
+                    options.Cache = cache;
+                    options.Scale = scale;
+                    options.Align = align;
+                });
+        }
+
+        public static IDisplayRequestBuilder RemoteAudio(
+            this IDisplayRequestBuilder builder, string url, CommonAudioType? type = null,
+            CacheMode? cache = null, TimeSpan? timeout = null,
+            bool? mediaControls = null, bool? autoplay = true, int? startPos = null, bool? loop = null)
+        {
+            var uri = new Uri(url);
+            var contentType = type.HasValue ? GetMediaTypeFor(type.Value) : null;
+            if (contentType == null)
+            {
+                contentType = LookupMediaType(builder, uri.AbsolutePath, "audio")
+                    ?? MediaTypeProbing.ProbeMediaType(uri, timeout)
+                    ?? "audio/x-unknown";
+            }
+            return builder
+                .RemoteContent(uri, contentType)
+                .Configure(options =>
+                {
+                    options.Cache = cache;
+                })
+                .ConfigureDynamic(options =>
+                {
+                    if (mediaControls.HasValue) options.mediaControls = mediaControls.Value;
+                    if (autoplay.HasValue) options.autoplay = autoplay.Value;
+                    if (startPos.HasValue) options.startPos = startPos.Value;
+                    if (loop.HasValue) options.loop = loop.Value;
+                });
+        }
+
+        public static IDisplayRequestBuilder RemoteVideo(
+            this IDisplayRequestBuilder builder, string url, CommonVideoType? type = null,
+            ScaleMode? scale = null, Alignment? align = null, CacheMode? cache = null,
+            TimeSpan? timeout = null,
+            bool? mediaControls = null, bool? autoplay = true, int? startPos = null, bool? loop = null, bool? muted = null)
+        {
+            var uri = new Uri(url);
+            var contentType = type.HasValue ? GetMediaTypeFor(type.Value) : null;
+            if (contentType == null)
+            {
+                contentType = LookupMediaType(builder, uri.AbsolutePath, "video")
+                    ?? MediaTypeProbing.ProbeMediaType(uri, timeout)
+                    ?? "video/x-unknown";
+            }
+            return builder
+                .RemoteContent(uri, contentType)
+                .Configure(options =>
+                {
+                    options.Cache = cache;
+                    options.Scale = scale;
+                    options.Align = align;
+                })
+                .ConfigureDynamic(options =>
+                {
+                    if (mediaControls.HasValue) options.mediaControls = mediaControls.Value;
+                    if (autoplay.HasValue) options.autoplay = autoplay.Value;
+                    if (startPos.HasValue) options.startPos = startPos.Value;
+                    if (loop.HasValue) options.loop = loop.Value;
+                    if (muted.HasValue) options.muted = muted.Value;
+                });
+        }
 
         #endregion
 
         #region Media Types
 
-        private static string GetCommonImageType(CommonImageType type)
+        private static string GetMediaTypeFor(CommonImageType type)
         {
             switch (type)
             {
@@ -297,7 +421,7 @@ namespace Boomack.Client
             }
         }
 
-        private static string GetCommonAudioType(CommonAudioType type)
+        private static string GetMediaTypeFor(CommonAudioType type)
         {
             switch (type)
             {
@@ -340,7 +464,7 @@ namespace Boomack.Client
             }
         }
 
-        private static string GetCommonVideoType(CommonVideoType type)
+        private static string GetMediaTypeFor(CommonVideoType type)
         {
             switch (type)
             {
@@ -437,6 +561,10 @@ namespace Boomack.Client
         public static IDisplayRequestBuilder WithCache(
             this IDisplayRequestBuilder builder, CacheMode? cacheMode) => builder
             .Configure(options => { options.Cache = cacheMode; });
+
+        public static IDisplayRequestBuilder Embed(
+            this IDisplayRequestBuilder builder) => builder
+            .Configure(options => { options.Cache = CacheMode.Embed; });
 
         public static IDisplayRequestBuilder WithRenderer(
             this IDisplayRequestBuilder builder, string renderer) => builder
