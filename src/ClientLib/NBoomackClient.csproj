@@ -6,7 +6,7 @@
     <Authors>Tobias Kiertscher</Authors>
     <Product>Boomack</Product>
     <Description>.NET Client Library for Boomack</Description>
-    <PackageProjectUrl>https://boomack.com</PackageProjectUrl>
+    <PackageProjectUrl>https://docs.boomack.com/client/NBoomackClient</PackageProjectUrl>
     <RepositoryUrl>https://github.com/boomack/NBoomack.git</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>

@@ -1,10 +1,10 @@
 NBoomackClient
 ==============
 
-A Boomack CPI Client library for .NET
+A Boomack API Client library for .NET
 supporting content and configuration requests.
 
-See <https://boomack.com> for further information about the Boomack server.
+See <https://boomack.com> for further information about the Boomack Server.
 
 For the latest version of this library documentation see:
 <https://docs.boomack.com/client/NBoomackClient/>.
