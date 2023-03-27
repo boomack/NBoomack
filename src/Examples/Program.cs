@@ -1,5 +1,6 @@
 ﻿using Boomack.Client;
 using Boomack.Client.Model;
+using Boomack.Client.Model.Actions;
 using Examples;
 
 /*** Getting Started - Basic Style ***/
@@ -66,7 +67,11 @@ using Examples;
 //    .UseEnvironmentVariables()
 //    .BuildConfiguration();
 
-/*** Default Client for Following Requests ***/
+/***
+ *** 
+ *** Default Client for Following Requests
+ ***
+ ***/
 
 ClientConfiguration.Default.ServerUrl = new Uri("http://127.0.0.1:3000");
 using var client = new BoomackClient();
@@ -298,3 +303,162 @@ using var client = new BoomackClient();
 //await client.Evaluate(builder => builder
 //    .Target("my-panel")
 //    .Stream(ClientResources.OpenClientResourceStream("Demo.js")));
+
+/*** Panel Management ***/
+
+//var response = await client.GetPanelIds();
+//foreach (var id in response)
+//{
+//    Console.WriteLine("- " + id);
+//}
+
+//var response = await client.GetPanel("default");
+//var layout = response.PanelLayout;
+//Console.WriteLine("Layout Type: {0}", layout.Type);
+//if (layout is GridPanelLayout gridLayout)
+//{
+//    Console.WriteLine("Grid: {0}x{1}",
+//        gridLayout.Grid.Rows, gridLayout.Grid.Columns);
+//}
+//if (layout is DocumentPanelLayout documentLayout)
+//{
+//    Console.WriteLine("Slots:");
+//    foreach (var slotId in documentLayout.Slots.Keys)
+//    {
+//        Console.WriteLine("- {0}", slotId);
+//    }
+//}
+
+//var layout = new GridPanelLayout()
+//{
+//    Title = "My Panel",
+//    DefaultSlot = "main",
+//    Grid = new GridLayout()
+//    {
+//        Rows = 4,
+//        Columns = 2,
+//    },
+//    Slots = new Dictionary<string, GridSlot>()
+//    {
+//        { "top", new GridSlot() { ColumnSpan = 2, Border = false, Toolbar = false } },
+//        { "main", new GridSlot() { Row = 1, RowSpan = 2, ColumnSpan = 2 } },
+//        { "left", new GridSlot() { Row = 3 } },
+//        { "right", new GridSlot() { Row = 3, Column = 1 } },
+//    },
+//};
+//var response = await client.SetPanelLayout("my-panel", layout);
+
+//await client.DeletePanel("my-panel");
+
+/*** Preset Management ***/
+
+//var options = new DisplayOptions()
+//{
+//    Transformation = "highlight",
+//    Syntax = "csharp",
+//};
+//await client.AddPreset("my-preset", options);
+
+//var response = await client.GetPresetIds();
+//foreach (var id in response)
+//{
+//    Console.WriteLine("- " + id);
+//}
+
+//var response = await client.GetPreset("my-preset");
+//var options = response.DisplayOptions;
+//Console.WriteLine("Text Transformation: {0}", options.Transformation);
+//Console.WriteLine("Syntax: {0}", options.Syntax);
+
+//await client.DeletePreset("my-preset");
+
+/*** Media Type Management ***/
+
+//var mediaType = new MediaType()
+//{
+//    Text = true,
+//    Presets = new[] { "my-preset" },
+//    Options = new DisplayOptions()
+//    {
+//        Background = "CornflowerBlue",
+//    },
+//};
+//await client.AddMediaType("text/x-my-csharp", mediaType);
+
+//var response = await client.GetMediaTypeIds();
+//foreach (var id in response)
+//{
+//    Console.WriteLine("- " + id);
+//}
+
+//var response = await client.GetMediaType("text/x-my-csharp");
+//var mediaType = response.MediaType;
+//Console.WriteLine("Is Text: {0}", mediaType.Text);
+//Console.WriteLine("Presets: ");
+//foreach (var presetIds in mediaType.Presets)
+//{
+//    Console.WriteLine("- {0}", presetIds);
+//}
+//Console.WriteLine("Background: {0}", mediaType.Options.Background);
+
+//await client.DeleteMediaType("text/x-my-csharp");
+
+/*** Action Management ***/
+
+//var action = new ShellAction()
+//{
+//    Command = "mysql",
+//    Args = new[] {
+//        "--host=localhost", "--port=3306",
+//        "--user=me", "--password=SECRET",
+//        "--batch", // do not use history file
+//        "--html", // produce HTML output
+//        "--skip-pager", // disable paging
+//    },
+//    Payload = ShellActionPayloadMode.STDIN,
+//};
+//await client.AddAction("my-action", action);
+
+//var action = new BoomackAction("mqtt");
+//// treat action definition as dictionary
+//action["connectUrl"] = "mqtt://127.0.0.1:1883";
+//// use the dynamic wrapper for prettier code
+//var actionWrapper = action.DynamicWrapper;
+//actionWrapper.Topic = "demo/dotnet";
+//await client.AddAction("my-action", action);
+
+//var response = await client.GetActionIds();
+//foreach (var id in response)
+//{
+//    Console.WriteLine("- " + id);
+//}
+
+//var response = await client.GetAction("my-action");
+//var action = response.Action;
+//Console.WriteLine("Action Type: {0}", action.Type);
+//if (action is ShellAction shellAction)
+//{
+//    Console.WriteLine("Command: {0}", shellAction.Command);
+//    Console.WriteLine("Arguments: {0}", string.Join(" ", shellAction.Args));
+//}
+
+//await client.DeleteAction("my-action");
+
+/*** Export ***/
+
+//await client.ExportAllPanels(new ExportRequest()
+//{
+//    Path = "full-snapshot-01",
+//    Theme = "dark",
+//});
+
+
+//await client.ExportPanel("default", new ExportRequest()
+//{
+//    Path = "my-snapshots",
+//    Name = "my-panel-01",
+//    Theme = "dark",
+//});
+
+
+//await client.ExportSlot("default", "main");

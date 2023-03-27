@@ -5,6 +5,12 @@ Clear requests remove the content from individual slots, or from a whole panel.
 When removing the content from a slot its history is cleared too,
 and all associated resources are discarded.
 
+The following examples assume you already have a configured
+@Boomack.Client.BoomackClient
+instance in the variable `client`.
+See [Get Started](get-started.md) if you do not know how to configure
+a @Boomack.Client.BoomackClient instance.
+
 ## Single Slot
 
 To clear a slot you need to specify the panel ID and the slot ID inside the panel.

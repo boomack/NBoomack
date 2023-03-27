@@ -8,6 +8,12 @@ for evaluation.
 The script is not stored on the server but only passed along to connected web clients.
 If no web client is connected the script is discarded with no effect.
 
+The following examples assume you already have a configured
+@Boomack.Client.BoomackClient
+instance in the variable `client`.
+See [Get Started](get-started.md) if you do not know how to configure
+a @Boomack.Client.BoomackClient instance.
+
 ## Sending a String
 
 Basic style:
