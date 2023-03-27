@@ -7,13 +7,17 @@
     <Product>Boomack</Product>
     <Description>.NET Client Library for Boomack</Description>
     <PackageProjectUrl>https://docs.boomack.com/client/NBoomackClient</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/boomack/NBoomack.git</RepositoryUrl>
+    <RepositoryUrl>https://github.com/boomack/NBoomackClient.git</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
     <RootNamespace>Boomack.Client</RootNamespace>
     <AssemblyName>NBoomackClient</AssemblyName>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageIcon>nuget-icon.png</PackageIcon>
+    <Title>Boomack API Client Library for .NET</Title>
+    <Copyright></Copyright>
+    <PackageTags>Boomack; API client; Hyper Media</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
@@ -39,6 +43,13 @@
     <None Include="nuget-icon.png">
       <Pack>True</Pack>
       <PackagePath></PackagePath>
+    </None>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="README.md">
+      <Pack>True</Pack>
+      <PackagePath>\</PackagePath>
     </None>
   </ItemGroup>
 
