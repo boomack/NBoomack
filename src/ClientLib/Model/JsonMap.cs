@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
+using Newtonsoft.Json.Linq;
 
 namespace Boomack.Client.Model
 {
@@ -33,6 +35,10 @@ namespace Boomack.Client.Model
 
         protected T GetTyped<T>(string key, T def)
             => TryGetValue(_nameConversion.ToModel(key), out object value) ? (T)value : def;
+
+        protected IList<T> GetTypedArray<T>(string key)
+            => TryGetValue(_nameConversion.ToModel(key), out object value)
+                ? (value as JArray)?.ToObject<List<T>>() : null;
 
         protected void SetOrRemove(string key, object value)
         {

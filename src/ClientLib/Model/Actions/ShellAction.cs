@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using Boomack;
-using Boomack.Client;
-using Boomack.Client.Model;
-using Boomack.Client.Model.Actions;
+﻿using System.Collections.Generic;
 
 namespace Boomack.Client.Model.Actions
 {
@@ -27,9 +21,9 @@ namespace Boomack.Client.Model.Actions
             set => SetOrRemove(nameof(Command), value);
         }
 
-        public string[] Args
+        public IList<string> Args
         {
-            get => GetTyped<string[]>(nameof(Args), null);
+            get => GetTypedArray<string>(nameof(Args));
             set => SetOrRemove(nameof(Args), value);
         }
 
