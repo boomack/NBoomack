@@ -504,18 +504,50 @@ namespace Boomack.Client
         public Task<ApiResponse> Evaluate(IEnumerable<EvaluationRequest> requests)
             => Evaluate(requests.ToArray());
 
+        /// <summary>
+        /// Get the IDs of all existing panels on the server.
+        /// </summary>
+        /// <returns>An enumerable of the panel IDs.</returns>
         public async Task<IdListResponse> GetPanelIds()
             => new IdListResponse(await GetRequest("panels", PLAIN_TEXT_MIME_TYPE));
 
+        /// <summary>
+        /// Get the definition of a panel as raw response string.
+        /// 
+        /// Specify the preferred format with the <paramref name="acceptMimeType"/>.
+        /// Supported are at least: `text/plain`, `application/json`, and `text/html`.
+        /// </summary>
+        /// <param name="id">The panel ID</param>
+        /// <param name="acceptMimeType">The preferred content type for the response</param>
+        /// <returns>The API response</returns>
         public async Task<ApiResponse> GetPanelRaw(string id, string acceptMimeType = "text/plain")
             => await GetRequest($"panels/{id}/layout", new MediaTypeWithQualityHeaderValue(acceptMimeType));
 
+        /// <summary>
+        /// Get the definition of a panel as a parsed structure.
+        /// </summary>
+        /// <param name="id">The panel ID</param>
+        /// <returns>The parsed response</returns>
         public async Task<PanelLayoutResponse> GetPanel(string id)
             => new PanelLayoutResponse(await GetRequest($"panels/{id}/layout", JSON_MIME_TYPE), jsonSettings);
 
+        /// <summary>
+        /// Sets the layout of a new panel with the given ID.
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="layout"></param>
+        /// <returns>The API response</returns>
+        /// <remarks>Behaves exactly the same as <see cref="SetPanelLayout"/>.</remarks>
         public async Task<ApiResponse> AddPanel(string id, PanelLayout layout)
             => await PutJsonRequest($"panels/{id}/layout", layout);
 
+        /// <summary>
+        /// Update the layout of an existing panel.
+        /// </summary>
+        /// <param name="id">The panel ID</param>
+        /// <param name="layout">The new layout for the panel</param>
+        /// <returns>The API response</returns>
+        /// <remarks>Behaves exactly the same as <see cref="AddPanel"/>.</remarks>
         public async Task<ApiResponse> SetPanelLayout(string id, PanelLayout layout)
             => await PutJsonRequest($"panels/{id}/layout", layout);
 
@@ -544,65 +576,196 @@ namespace Boomack.Client
         public async Task<ApiResponse> ClearSlot(string panelId, string slotId)
             => await PostEmptyRequest($"panels/{panelId}/slots/{slotId}/clear");
 
+        /// <summary>
+        /// Export all panels as HTML files to a folder in the filesystem of the server.
+        /// </summary>
+        /// <param name="exportRequest">The export request</param>
+        /// <returns>The API response</returns>
         public async Task<ApiResponse> ExportAllPanels(ExportRequest exportRequest = null)
             => await PostJsonRequest($"panels/export", exportRequest ?? ExportRequest.Default);
 
+        /// <summary>
+        /// Export a single panel as HTML file to a folder in the filesystem of the server.
+        /// </summary>
+        /// <param name="panelId">The panel ID</param>
+        /// <param name="exportRequest">The export request</param>
+        /// <returns>The API response</returns>
         public async Task<ApiResponse> ExportPanel(string panelId, ExportRequest exportRequest = null)
             => await PostJsonRequest($"panels/{panelId}/export", exportRequest ?? ExportRequest.Default);
 
+        /// <summary>
+        /// Export a single slot as HTML file to a folder in the filesystem of the server.
+        /// </summary>
+        /// <param name="panelId">The panel ID</param>
+        /// <param name="slotId">The slot ID</param>
+        /// <param name="exportRequest">The export request</param>
+        /// <returns>The API response</returns>
         public async Task<ApiResponse> ExportSlot(string panelId, string slotId, ExportRequest exportRequest = null)
             => await PostJsonRequest($"panels/{panelId}/slots/{slotId}/export", exportRequest ?? ExportRequest.Default);
 
+        /// <summary>
+        /// Get the IDs of all existing presets on the server.
+        /// </summary>
+        /// <returns>An enumerable of the preset IDs.</returns>
         public async Task<IdListResponse> GetPresetIds()
             => new IdListResponse(await GetRequest("presets", PLAIN_TEXT_MIME_TYPE));
 
+        /// <summary>
+        /// Get the definition of a preset as raw response string.
+        /// 
+        /// Specify the preferred format with the <paramref name="acceptMimeType"/>.
+        /// Supported are at least: `text/plain`, `application/json`, and `text/html`.
+        /// </summary>
+        /// <param name="id">The preset ID</param>
+        /// <param name="acceptMimeType">The preferred content type for the response</param>
+        /// <returns>The API response</returns>
         public async Task<ApiResponse> GetPresetRaw(string id, string acceptMimeType = "text/plain")
             => await GetRequest($"presets/{id}", new MediaTypeWithQualityHeaderValue(acceptMimeType));
 
+        /// <summary>
+        /// Get the definition of a preset as a parsed structure.
+        /// </summary>
+        /// <param name="id">The preset ID</param>
+        /// <returns>The parsed response</returns>
         public async Task<DisplayOptionsResponse> GetPreset(string id)
             => new DisplayOptionsResponse(await GetRequest($"presets/{id}", JSON_MIME_TYPE), jsonSettings);
 
+        /// <summary>
+        /// Set the display options of a new preset with the given ID.
+        /// </summary>
+        /// <param name="id">The preset ID</param>
+        /// <param name="options">The display options</param>
+        /// <returns>The API response</returns>
+        /// <remarks>Behaves exactly the same as <see cref="UpdatePreset"/>.</remarks>
         public async Task<ApiResponse> AddPreset(string id, DisplayOptions options)
             => await PutJsonRequest($"presets/{id}", options);
 
+        /// <summary>
+        /// Update the display options of an existing preset.
+        /// </summary>
+        /// <param name="id">The preset ID</param>
+        /// <param name="options">The new display options for the preset</param>
+        /// <returns>The API response</returns>
+        /// <remarks>Behaves exactly the same as <see cref="AddPreset"/>.</remarks>
         public async Task<ApiResponse> UpdatePreset(string id, DisplayOptions options)
             => await PutJsonRequest($"presets/{id}", options);
 
+        /// <summary>
+        /// Remove an existing preset from the server.
+        /// </summary>
+        /// <param name="id">The preset ID</param>
+        /// <returns>The API response</returns>
         public async Task<ApiResponse> DeletePreset(string id)
             => await DeleteRequest($"presets/{id}");
 
+        /// <summary>
+        /// Get the IDs of all existing media types on the server.
+        /// </summary>
+        /// <returns>An enumerable of the media type IDs.</returns>
         public async Task<IdListResponse> GetMediaTypeIds()
             => new IdListResponse(await GetRequest("types", PLAIN_TEXT_MIME_TYPE));
 
+        /// <summary>
+        /// Get the definition of a media type as raw response string.
+        /// 
+        /// Specify the preferred format with the <paramref name="acceptMimeType"/>.
+        /// Supported are at least: `text/plain`, `application/json`, and `text/html`.
+        /// </summary>
+        /// <param name="id">The media type ID</param>
+        /// <param name="acceptMimeType">The preferred content type for the response</param>
+        /// <returns>The API response</returns>
         public async Task<ApiResponse> GetMediaTypeRaw(string mimeType, string acceptMimeType = "text/plain")
             => await GetRequest($"types/{mimeType}", new MediaTypeWithQualityHeaderValue(acceptMimeType));
 
+        /// <summary>
+        /// Get the definition of a media type as a parsed structure.
+        /// </summary>
+        /// <param name="id">The media type ID</param>
+        /// <returns>The parsed response</returns>
         public async Task<MediaTypeResponse> GetMediaType(string mimeType)
             => new MediaTypeResponse(await GetRequest($"types/{mimeType}", JSON_MIME_TYPE), jsonSettings);
 
+        /// <summary>
+        /// Set the definition of a new media type with the given ID.
+        /// </summary>
+        /// <param name="id">The media type ID</param>
+        /// <param name="mediaType">The media type definition</param>
+        /// <returns>The API response</returns>
+        /// <remarks>Behaves exactly the same as <see cref="UpdateMediaType"/>.</remarks>
         public async Task<ApiResponse> AddMediaType(string id, MediaType mediaType)
             => await PutJsonRequest($"types/{id}", mediaType);
 
+        /// <summary>
+        /// Update the definition of an existing media type.
+        /// </summary>
+        /// <param name="id">The media type ID</param>
+        /// <param name="mediaType">The new definition for the media type</param>
+        /// <returns>The API response</returns>
+        /// <remarks>Behaves exactly the same as <see cref="AddMediaType"/>.</remarks>
         public async Task<ApiResponse> UpdateMediaType(string id, MediaType mediaType)
             => await PutJsonRequest($"types/{id}", mediaType);
+        
+        /// <summary>
+        /// Remove an existing media type from the server.
+        /// </summary>
+        /// <param name="id">The media type ID</param>
+        /// <returns>The API response</returns>
         public async Task<ApiResponse> DeleteMediaType(string id)
             => await DeleteRequest($"types/{id}");
 
+        /// <summary>
+        /// Get the IDs of all existing actions on the server.
+        /// </summary>
+        /// <returns>An enumerable of the action IDs.</returns>
         public async Task<IdListResponse> GetActionIds()
             => new IdListResponse(await GetRequest("actions", PLAIN_TEXT_MIME_TYPE));
 
+        /// <summary>
+        /// Get the definition of an action as raw response string.
+        /// 
+        /// Specify the preferred format with the <paramref name="acceptMimeType"/>.
+        /// Supported are at least: `text/plain`, `application/json`, and `text/html`.
+        /// </summary>
+        /// <param name="id">The action ID</param>
+        /// <param name="acceptMimeType">The preferred content type for the response</param>
+        /// <returns>The API response</returns>
         public async Task<ApiResponse> GetActionRaw(string id, string acceptMimeType = "text/plain")
             => await GetRequest($"actions/{id}", new MediaTypeWithQualityHeaderValue(acceptMimeType));
 
+        /// <summary>
+        /// Get the definition of an action as a parsed structure.
+        /// </summary>
+        /// <param name="id">The preset ID</param>
+        /// <returns>The parsed response</returns>
         public async Task<BoomackActionResponse> GetAction(string id)
             => new BoomackActionResponse(await GetRequest($"actions/{id}", JSON_MIME_TYPE), jsonSettings);
 
+
+        /// <summary>
+        /// Set the definition of a new action with the given ID.
+        /// </summary>
+        /// <param name="id">The action ID</param>
+        /// <param name="action">The action definition</param>
+        /// <returns>The API response</returns>
+        /// <remarks>Behaves exactly the same as <see cref="UpdateAction"/>.</remarks>
         public async Task<ApiResponse> AddAction(string id, BoomackAction action)
             => await PutJsonRequest($"actions/{id}", action);
 
+        /// <summary>
+        /// Update the definition of an existing action.
+        /// </summary>
+        /// <param name="id">The action ID</param>
+        /// <param name="options">The new definition for the action</param>
+        /// <returns>The API response</returns>
+        /// <remarks>Behaves exactly the same as <see cref="AddAction"/>.</remarks>
         public async Task<ApiResponse> UpdateAction(string id, BoomackAction action)
             => await PutJsonRequest($"actions/{id}", action);
 
+        /// <summary>
+        /// Remove an existing action from the server.
+        /// </summary>
+        /// <param name="id">The action ID</param>
+        /// <returns>The API response</returns>
         public async Task<ApiResponse> DeleteAction(string id)
             => await DeleteRequest($"actions/{id}");
     }
