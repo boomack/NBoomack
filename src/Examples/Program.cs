@@ -1,5 +1,6 @@
 ﻿using Boomack.Client;
 using Boomack.Client.Model;
+using Examples;
 
 /*** Getting Started - Basic Style ***/
 
@@ -65,10 +66,12 @@ using Boomack.Client.Model;
 //    .UseEnvironmentVariables()
 //    .BuildConfiguration();
 
-/*** Display Request - Basic Style ***/
+/*** Default Client for Following Requests ***/
 
 ClientConfiguration.Default.ServerUrl = new Uri("http://127.0.0.1:3000");
 using var client = new BoomackClient();
+
+/*** Display Requests ***/
 
 //var request = new DisplayRequest()
 //{
@@ -179,12 +182,12 @@ using var client = new BoomackClient();
 //    .Website("https://duckduckgo.com/?q=boomack"));
 
 
-var path = "my-plot.vegalite";
-var request = new DisplayRequest()
-{
-    Text = System.IO.File.ReadAllText(path, System.Text.Encoding.UTF8),
-    Type = "application/x-vega-lite-spec",
-};
+//var path = "my-plot.vegalite";
+//var request = new DisplayRequest()
+//{
+//    Text = System.IO.File.ReadAllText(path, System.Text.Encoding.UTF8),
+//    Type = "application/x-vega-lite-spec",
+//};
 
 //await client.Display(builder => builder
 //    .LocalFile("my-plot.vegalite"));
@@ -236,3 +239,22 @@ var request = new DisplayRequest()
 //            Renderer = "svg",
 //        };
 //    }));
+
+//var request = new DisplayRequest()
+//{
+//    Stream = ClientResources.OpenClientResourceStream("Logo.png"),
+//    Type = "image/png",
+//    Options = new DisplayOptions()
+//    {
+//        Scale = ScaleMode.ScaleDown,
+//    },
+//};
+//await client.Display(request);
+
+//await client.Display(builder => builder
+//    .Stream(ClientResources.OpenClientResourceStream("Logo.png"), "image/png")
+//    .Scale(ScaleMode.ScaleDown));
+
+//await client.Display(builder => builder
+//    .Image(ClientResources.OpenClientResourceStream("Logo.png"), CommonImageType.Png,
+//        scale: ScaleMode.ScaleDown));

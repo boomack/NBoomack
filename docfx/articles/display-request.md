@@ -334,6 +334,80 @@ await client.Display(builder => builder
     .Website("https://duckduckgo.com/?q=boomack"));
 ```
 
+## Stream
+
+Sending a stream is an allpurpose tool of course,
+but particularly useful for embedded manifest resources.
+
+**Important:** A stream passed inside a display request is disposed
+automatically by the Boomack client.
+
+In order to use this approach, you include your media content file into your project
+and set the build action in the properties to _embedded resource_.
+Then you can open the stream by building a name with the namespace and
+location of the file inside the project folder.
+Path separators are converted from slashes into dots.
+Instead of concatenating the namespace prefix yourself,
+you can pass a type, in order to use its namespace as prefix.
+
+Example:
+
+* _Project Root_
+  + `MyProject.csproj`
+  + `Media`
+    - `Picture.jpg`
+
+Assuming the default namespace of your project is `MyDemo.Boomack`
+you can use the following code to open a stream to embedded resources
+in the `Media` folder.
+
+```cs
+namespace MyDemo.Boomack
+{
+    internal static class ClientResources
+    {
+        public Stream OpenMediaStream(string name)
+        {
+            var assembly = System.Reflection.Assembly.GetExecutingAssembly();
+            // looks up the manifest resource MyDemo.Boomack.Media.Picture.jpg
+            return assembly.GetManifestResourceStream(
+                typeof(ClientResources), "Media." + name)
+                ?? throw new ArgumentException("Resource not found", nameof(name));
+        }
+    }
+}
+```
+
+Basic style:
+
+```cs
+var request = new DisplayRequest()
+{
+    Stream = ClientResources.OpenMediaStream("Picture.jpg"),
+    Type = "image/jpeg",
+    Options = new DisplayOptions() {
+        Scale = ScaleMode.ScaleDown,
+    },
+};
+await client.Display(request);
+```
+
+Fluent style:
+
+```cs
+await client.Display(builder => builder
+    .Stream(ClientResources.OpenMediaStream("Picture.jpg"), "image/jpeg")
+    .Scale(ScaleMode.ScaleDown));
+```
+
+Or, because you know the stream contains an image:
+
+```cs
+await client.Display(builder => builder
+    .Image(ClientResources.OpenMediaStream("Picture.jpg"), CommonImageType.Jpeg,
+        scale: ScaleMode.ScaleDown));
+```
+
 ## Display Request Builder
 
 The comfort of the fluent API comes from the interface
