@@ -271,16 +271,19 @@ namespace Boomack.Client
         /// <param name="stream">The stream to read the body from</param>
         /// <param name="headers">A dictionary with HTTP headers</param>
         /// <returns>The response object</returns>
+        /// <remarks>Disposes the given stream.</remarks>
         public async Task<ApiResponse> PostStreamRequest(string route, Stream stream, IDictionary<string, string> headers)
         {
             AcceptOverride(PLAIN_TEXT_MIME_TYPE);
             var clock = new Stopwatch();
-            var content = new StreamContent(stream);
-            foreach (var header in headers) content.Headers.Add(header.Key, header.Value);
-            clock.Start();
-            var response = await _httpClient.PostAsync(BuildUrl(route), content);
+            HttpResponseMessage response;
+            using (var content = new StreamContent(stream))
+            {
+                foreach (var header in headers) content.Headers.Add(header.Key, header.Value);
+                clock.Start();
+                response = await _httpClient.PostAsync(BuildUrl(route), content);
+            }
             var responseTime = clock.Elapsed;
-            stream.Dispose();
             clock.Restart();
             var body = await response.Content.ReadAsStringAsync();
             clock.Stop();
