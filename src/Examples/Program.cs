@@ -263,3 +263,38 @@ using var client = new BoomackClient();
 
 //await client.ClearSlot("my-panel", "my-slot");
 //await client.ClearPanel("my-panel");
+
+/*** Evaluation Requests ***/
+
+//var request = new EvaluationRequest()
+//{
+//    Panel = "my-panel",
+//    Script = "window.alert('Hello World!');",
+//};
+//await client.Evaluate(request);
+
+//await client.Evaluate(builder => builder
+//    .Target("my-panel")
+//    .Script("window.alert('Hello World!');"));
+
+//var request = new EvaluationRequest()
+//{
+//    Panel = "my-panel",
+//    Stream = File.OpenRead("my-script-file.js"),
+//};
+//await client.Evaluate(request);
+
+//await client.Evaluate(builder => builder
+//    .Target("my-panel")
+//    .LocalScriptFile("my-script-file.js"));
+
+//var request = new EvaluationRequest()
+//{
+//    Panel = "my-panel",
+//    Stream = ClientResources.OpenClientResourceStream("Demo.js"),
+//};
+//await client.Evaluate(request);
+
+//await client.Evaluate(builder => builder
+//    .Target("my-panel")
+//    .Stream(ClientResources.OpenClientResourceStream("Demo.js")));
