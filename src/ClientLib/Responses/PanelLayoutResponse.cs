@@ -45,7 +45,7 @@ namespace Boomack.Client.Responses
                     if (r.TokenType == JsonToken.PropertyName)
                     {
                         var key = r.Value as string;
-                        if (key == "grid" || key == "document") return key;
+                        if (key == "type") return r.ReadAsString();
                     }
                     else if (r.TokenType == JsonToken.StartObject || r.TokenType == JsonToken.StartArray)
                     {
