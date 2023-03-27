@@ -258,3 +258,8 @@ using var client = new BoomackClient();
 //await client.Display(builder => builder
 //    .Image(ClientResources.OpenClientResourceStream("Logo.png"), CommonImageType.Png,
 //        scale: ScaleMode.ScaleDown));
+
+/*** Clear Requests ***/
+
+//await client.ClearSlot("my-panel", "my-slot");
+//await client.ClearPanel("my-panel");

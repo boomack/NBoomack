@@ -519,9 +519,20 @@ namespace Boomack.Client
         public async Task<ApiResponse> SetPanelLayout(string id, PanelLayout layout)
             => await PutJsonRequest($"panels/{id}/layout", layout);
 
+        /// <summary>
+        /// Send a clear request for a whole panel.
+        /// </summary>
+        /// <param name="id">The panel ID</param>
+        /// <returns>The API response</returns>
         public async Task<ApiResponse> ClearPanel(string id)
             => await PostEmptyRequest($"panels/{id}/clear");
 
+        /// <summary>
+        /// Send a clear request for an individual slot.
+        /// </summary>
+        /// <param name="panelId">The panel ID</param>
+        /// <param name="slotId">The slot ID</param>
+        /// <returns>The API response</returns>
         public async Task<ApiResponse> ClearSlot(string panelId, string slotId)
             => await PostEmptyRequest($"panels/{panelId}/slots/{slotId}/clear");
 
