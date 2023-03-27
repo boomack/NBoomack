@@ -520,6 +520,14 @@ namespace Boomack.Client
             => await PutJsonRequest($"panels/{id}/layout", layout);
 
         /// <summary>
+        /// Remove an existing panel from the server.
+        /// </summary>
+        /// <param name="id">The panel ID</param>
+        /// <returns>The API response</returns>
+        public async Task<ApiResponse> DeletePanel(string id)
+            => await DeleteRequest($"panels/{id}");
+
+        /// <summary>
         /// Send a clear request for a whole panel.
         /// </summary>
         /// <param name="id">The panel ID</param>
@@ -536,17 +544,14 @@ namespace Boomack.Client
         public async Task<ApiResponse> ClearSlot(string panelId, string slotId)
             => await PostEmptyRequest($"panels/{panelId}/slots/{slotId}/clear");
 
-        public async Task<ApiResponse> ExportAllPanels(ExportRequest exportRequest)
-            => await PostJsonRequest($"panels/export", exportRequest);
+        public async Task<ApiResponse> ExportAllPanels(ExportRequest exportRequest = null)
+            => await PostJsonRequest($"panels/export", exportRequest ?? ExportRequest.Default);
 
-        public async Task<ApiResponse> ExportPanel(string panelId, ExportRequest exportRequest)
-            => await PostJsonRequest($"panels/{panelId}/export", exportRequest);
+        public async Task<ApiResponse> ExportPanel(string panelId, ExportRequest exportRequest = null)
+            => await PostJsonRequest($"panels/{panelId}/export", exportRequest ?? ExportRequest.Default);
 
-        public async Task<ApiResponse> ExportSlot(string panelId, string slotId, ExportRequest exportRequest)
-            => await PostJsonRequest($"panels/{panelId}/slots/{slotId}/export", exportRequest);
-
-        public async Task<ApiResponse> DeletePanel(string id)
-            => await DeleteRequest($"panels/{id}");
+        public async Task<ApiResponse> ExportSlot(string panelId, string slotId, ExportRequest exportRequest = null)
+            => await PostJsonRequest($"panels/{panelId}/slots/{slotId}/export", exportRequest ?? ExportRequest.Default);
 
         public async Task<IdListResponse> GetPresetIds()
             => new IdListResponse(await GetRequest("presets", PLAIN_TEXT_MIME_TYPE));
@@ -578,11 +583,10 @@ namespace Boomack.Client
         public async Task<ApiResponse> AddMediaType(string id, MediaType mediaType)
             => await PutJsonRequest($"types/{id}", mediaType);
 
-        public async Task<ApiResponse> UpdateMediaType(string mimeType, MediaType mediaType)
-            => await PutJsonRequest($"types/{mimeType}", mediaType);
-
-        public async Task<ApiResponse> DeleteMediaType(string mimeType)
-            => await DeleteRequest($"types/{mimeType}");
+        public async Task<ApiResponse> UpdateMediaType(string id, MediaType mediaType)
+            => await PutJsonRequest($"types/{id}", mediaType);
+        public async Task<ApiResponse> DeleteMediaType(string id)
+            => await DeleteRequest($"types/{id}");
 
         public async Task<IdListResponse> GetActionIds()
             => new IdListResponse(await GetRequest("actions", PLAIN_TEXT_MIME_TYPE));
