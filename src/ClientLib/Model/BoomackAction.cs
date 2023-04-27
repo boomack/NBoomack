@@ -1,16 +1,8 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using Boomack;
-using Boomack.Client;
-using Boomack.Client.Model;
-using Boomack.Client.Model.Actions;
-using Newtonsoft.Json;
-using YamlDotNet.Serialization;
 
 namespace Boomack.Client.Model
 {
-    public class BoomackAction : JsonMap
+    public class BoomackAction : JsonMap, IEquatable<BoomackAction>
     {
         public BoomackAction() { }
 
@@ -24,5 +16,7 @@ namespace Boomack.Client.Model
             get => GetTyped<string>(nameof(Type), null);
             set => SetOrRemove(nameof(Type), value);
         }
+
+        public bool Equals(BoomackAction other) => base.Equals(other);
     }
 }

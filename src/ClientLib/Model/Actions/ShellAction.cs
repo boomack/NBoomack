@@ -1,8 +1,9 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 
 namespace Boomack.Client.Model.Actions
 {
-    public class ShellAction : BoomackAction
+    public class ShellAction : BoomackAction, IEquatable<ShellAction>
     {
         public ShellAction() : base("shell")
         {
@@ -137,6 +138,8 @@ namespace Boomack.Client.Model.Actions
                 }
             }
         }
+
+        public bool Equals(ShellAction other) => base.Equals(other);
     }
 
     public enum ShellActionPayloadMode

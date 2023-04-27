@@ -5,7 +5,7 @@ using Newtonsoft.Json;
 
 namespace Boomack.Client.Model.Actions
 {
-    public class UdpAction : BoomackAction
+    public class UdpAction : BoomackAction, IEquatable<UdpAction>
     {
         protected UdpAction(string actionType)
             : base(actionType) 
@@ -82,6 +82,8 @@ namespace Boomack.Client.Model.Actions
         {
             TextPayload = JsonConvert.SerializeObject(payload, jsonSettings);
         }
+
+        public bool Equals(UdpAction other) => base.Equals(other);
     }
 
     public class Udp6Action : UdpAction

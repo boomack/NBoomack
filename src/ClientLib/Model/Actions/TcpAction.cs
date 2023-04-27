@@ -5,7 +5,7 @@ using Newtonsoft.Json;
 
 namespace Boomack.Client.Model.Actions
 {
-    public class TcpAction : BoomackAction
+    public class TcpAction : BoomackAction, IEquatable<TcpAction>
     {
         public TcpAction()
             : base("tcp")
@@ -113,6 +113,8 @@ namespace Boomack.Client.Model.Actions
         {
             TextRequest = JsonConvert.SerializeObject(request, jsonSettings);
         }
+
+        public bool Equals(TcpAction other) => base.Equals(other);
     }
 
     public enum TcpProtocolFamily

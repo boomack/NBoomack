@@ -6,7 +6,7 @@ using Newtonsoft.Json.Linq;
 
 namespace Boomack.Client.Model
 {
-    public abstract class JsonMap : Dictionary<string, object>
+    public abstract class JsonMap : Dictionary<string, object>, IEquatable<JsonMap>
     {
         private static readonly INameConversion _nameConversion = new JsonNameConversion();
 
@@ -47,6 +47,18 @@ namespace Boomack.Client.Model
                 this[key] = value;
             else
                 Remove(key);
+        }
+
+        public override bool Equals(object obj) => Equals(obj as JsonMap);
+
+        public bool Equals(JsonMap other) => !(other is null) && 
+            EqualityComparer<Dictionary<string, object>>.Default.Equals(other);
+
+        public override int GetHashCode()
+        {
+            int hashCode = 736742982;
+            hashCode = hashCode * -1521134295 + EqualityComparer<Dictionary<string, object>>.Default.GetHashCode(this);
+            return hashCode;
         }
     }
 

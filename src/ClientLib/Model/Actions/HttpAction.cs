@@ -1,12 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Net.Mime;
-using System.Text;
 using Newtonsoft.Json;
 
 namespace Boomack.Client.Model.Actions
 {
-    public class HttpAction : BoomackAction
+    public class HttpAction : BoomackAction, IEquatable<HttpAction>
     {
         public HttpAction()
             : base("http")
@@ -155,5 +153,7 @@ namespace Boomack.Client.Model.Actions
             get => GetTyped<bool>(nameof(DiscardResponseBody), false);
             set => SetOrRemove(nameof(DiscardResponseBody), value);
         }
+
+        public bool Equals(HttpAction other) => base.Equals(other);
     }
 }

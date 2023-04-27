@@ -5,7 +5,7 @@ using System.Text;
 namespace Boomack.Client.Model
 {
 
-    public class DisplayOptions : JsonMap
+    public class DisplayOptions : JsonMap, IEquatable<DisplayOptions>
     {
         public DisplayOptions()
         {
@@ -236,6 +236,8 @@ namespace Boomack.Client.Model
             get => GetTyped<bool?>("debug", null);
             set => SetOrRemove("debug", value);
         }
+
+        public bool Equals(DisplayOptions other) => !(other == null) && base.Equals(other);
     }
 
     public enum CacheMode
