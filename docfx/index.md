@@ -35,7 +35,7 @@ dotnet add package NBoomackClient
 Or add the following package reference to your csproj file:
 
 ```xml
-<PackageReference Include="NBoomackClient" Version="0.13.0" />
+<PackageReference Include="NBoomackClient" Version="0.14.0" />
 ```
 
 Get Started
