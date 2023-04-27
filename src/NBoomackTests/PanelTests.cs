@@ -1,9 +1,7 @@
-﻿using Boomack.Client;
-using Boomack.Client.Model;
-using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using System.Collections.Generic;
 using System.Threading.Tasks;
+using Boomack.Client;
+using Boomack.Client.Model;
 
 namespace Boomack.Tests
 {
@@ -28,6 +26,7 @@ namespace Boomack.Tests
         public async Task ChangeLayoutOnDefaultPanel() => Print("Change Panel Layout",
             await boomack.SetPanelLayout("default", new GridPanelLayout
             {
+                ThemeVariation = ThemeVariation.Slim,
                 Grid = new GridLayout { Rows = 5, Columns = 2 },
                 DefaultSlot = "main",
                 Slots = new Dictionary<string, GridSlot>{
