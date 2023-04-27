@@ -4,6 +4,8 @@
 A Boomack API Client library for .NET
 supporting content and configuration requests.
 
+[![NuGet Package](https://img.shields.io/nuget/v/NBoomackClient?logo=nuget&style=flat-square)](https://www.nuget.org/packages/NBoomackClient)
+
 See <https://boomack.com> for further information about the Boomack Server.
 
 For the latest version of this library documentation see: <https://docs.boomack.com/client/NBoomackClient/>.
