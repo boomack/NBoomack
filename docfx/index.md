@@ -24,6 +24,8 @@ Add To Your Project
 You can find the library as _nuget_ package
 [`NBoomackClient`](https://www.nuget.org/packages/NBoomackClient).
 
+[![NuGet Package](https://img.shields.io/nuget/v/NBoomackClient?logo=nuget&style=flat-square)](https://www.nuget.org/packages/NBoomackClient)
+
 To add the library to your project, either call the .NET CLI:
 
 ```txt
