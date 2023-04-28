@@ -40,7 +40,7 @@ namespace Boomack.Client
             hashCode = hashCode * -1521134295 + list.Count.GetHashCode();
             foreach (var item in list)
             {
-                hashCode = hashCode * -1521134295 + item.GetHashCode();
+                hashCode = hashCode * -1521134295 + item?.GetHashCode() ?? 0;
             }
             return hashCode;
         }
