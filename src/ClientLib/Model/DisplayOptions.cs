@@ -237,7 +237,16 @@ namespace Boomack.Client.Model
             set => SetOrRemove("debug", value);
         }
 
-        public bool Equals(DisplayOptions other) => !(other == null) && base.Equals(other);
+        public override bool Equals(object obj) => Equals(obj as DisplayOptions);
+
+        public bool Equals(DisplayOptions other) => base.Equals(other);
+
+        public override int GetHashCode()
+        {
+            int hashCode = 119114538;
+            hashCode = hashCode * -1521134295 + base.GetHashCode();
+            return hashCode;
+        }
     }
 
     public enum CacheMode

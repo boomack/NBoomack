@@ -1,8 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Runtime.Serialization;
-using Newtonsoft.Json.Converters;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Converters;
 
 namespace Boomack.Client.Model
 {
@@ -102,14 +102,14 @@ namespace Boomack.Client.Model
 
         public bool Equals(GridPanelLayout other) => !(other is null) && base.Equals(other) &&
             EqualityComparer<GridLayout>.Default.Equals(Grid, other.Grid) &&
-            EqualityComparer<IDictionary<string, GridSlot>>.Default.Equals(Slots, other.Slots);
+            Slots.EqualsDeep(other.Slots);
 
         public override int GetHashCode()
         {
             int hashCode = 1594461221;
             hashCode = hashCode * -1521134295 + base.GetHashCode();
             hashCode = hashCode * -1521134295 + EqualityComparer<GridLayout>.Default.GetHashCode(Grid);
-            hashCode = hashCode * -1521134295 + EqualityComparer<IDictionary<string, GridSlot>>.Default.GetHashCode(Slots);
+            hashCode = hashCode * -1521134295 + Slots.GetDeepHashCode();
             return hashCode;
         }
     }
@@ -126,14 +126,14 @@ namespace Boomack.Client.Model
 
         public bool Equals(DocumentPanelLayout other) => !(other is null) && base.Equals(other) &&
             EqualityComparer<DocumentLayout>.Default.Equals(Document, other.Document) &&
-            EqualityComparer<IDictionary<string, DocumentSlot>>.Default.Equals(Slots, other.Slots);
+            Slots.EqualsDeep(other.Slots);
 
         public override int GetHashCode()
         {
             int hashCode = -391476768;
             hashCode = hashCode * -1521134295 + base.GetHashCode();
             hashCode = hashCode * -1521134295 + EqualityComparer<DocumentLayout>.Default.GetHashCode(Document);
-            hashCode = hashCode * -1521134295 + EqualityComparer<IDictionary<string, DocumentSlot>>.Default.GetHashCode(Slots);
+            hashCode = hashCode * -1521134295 + Slots.GetDeepHashCode();
             return hashCode;
         }
     }

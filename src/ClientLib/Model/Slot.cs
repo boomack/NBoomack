@@ -84,7 +84,7 @@ namespace Boomack.Client.Model
             Border == other.Border &&
             Zoom == other.Zoom &&
             CssColorFilter == other.CssColorFilter &&
-            EqualityComparer<float[]>.Default.Equals(ColorFilterMatrix, other.ColorFilterMatrix);
+            ColorFilterMatrix.EqualsDeep(other.ColorFilterMatrix);
 
         public override int GetHashCode()
         {
@@ -102,7 +102,7 @@ namespace Boomack.Client.Model
             hashCode = hashCode * -1521134295 + Border.GetHashCode();
             hashCode = hashCode * -1521134295 + Zoom.GetHashCode();
             hashCode = hashCode * -1521134295 + EqualityComparer<string>.Default.GetHashCode(CssColorFilter);
-            hashCode = hashCode * -1521134295 + EqualityComparer<float[]>.Default.GetHashCode(ColorFilterMatrix);
+            hashCode = hashCode * -1521134295 + ColorFilterMatrix.GetDeepHashCode();
             return hashCode;
         }
     }

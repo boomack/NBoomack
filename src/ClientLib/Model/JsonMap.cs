@@ -51,13 +51,12 @@ namespace Boomack.Client.Model
 
         public override bool Equals(object obj) => Equals(obj as JsonMap);
 
-        public bool Equals(JsonMap other) => !(other is null) && 
-            EqualityComparer<Dictionary<string, object>>.Default.Equals(other);
+        public bool Equals(JsonMap other) => this.EqualsDeep(other);
 
         public override int GetHashCode()
         {
             int hashCode = 736742982;
-            hashCode = hashCode * -1521134295 + EqualityComparer<Dictionary<string, object>>.Default.GetHashCode(this);
+            hashCode = hashCode * -1521134295 + this.GetDeepHashCode();
             return hashCode;
         }
     }

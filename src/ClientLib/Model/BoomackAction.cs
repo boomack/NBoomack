@@ -18,5 +18,14 @@ namespace Boomack.Client.Model
         }
 
         public bool Equals(BoomackAction other) => base.Equals(other);
+
+        public override bool Equals(object obj) => Equals(obj as BoomackAction);
+
+        public override int GetHashCode()
+        {
+            int hashCode = 119114538;
+            hashCode = hashCode * -1521134295 + base.GetHashCode();
+            return hashCode;
+        }
     }
 }
