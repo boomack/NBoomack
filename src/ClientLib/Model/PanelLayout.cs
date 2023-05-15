@@ -144,6 +144,10 @@ namespace Boomack.Client.Model
 
         public int? Rows { get; set; }
 
+        public bool? NoMargin { get; set; }
+
+        public bool? NoGap { get; set; }
+
         public double? Zoom { get; set; }
 
         public override bool Equals(object obj) => Equals(obj as GridLayout);
@@ -151,6 +155,8 @@ namespace Boomack.Client.Model
         public bool Equals(GridLayout other) => !(other is null) &&
             Columns == other.Columns &&
             Rows == other.Rows &&
+            NoMargin == other.NoMargin &&
+            NoGap == other.NoGap &&
             Zoom == other.Zoom;
 
         public override int GetHashCode()
@@ -158,6 +164,8 @@ namespace Boomack.Client.Model
             int hashCode = 1198557798;
             hashCode = hashCode * -1521134295 + Columns.GetHashCode();
             hashCode = hashCode * -1521134295 + Rows.GetHashCode();
+            hashCode = hashCode * -1521134295 + NoMargin.GetHashCode();
+            hashCode = hashCode * -1521134295 + NoGap.GetHashCode();
             hashCode = hashCode * -1521134295 + Zoom.GetHashCode();
             return hashCode;
         }
