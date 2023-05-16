@@ -19,6 +19,8 @@ namespace Boomack.Client.Model
 
         public string Script { get; set; }
 
+        public IList<string> Requires { get; set; }
+
         public bool? Header { get; set; }
 
         public bool? HeaderTools { get; set; }
@@ -42,6 +44,7 @@ namespace Boomack.Client.Model
             ThemeVariation == other.ThemeVariation &&
             Style == other.Style &&
             Script == other.Script &&
+            Requires.EqualsDeep(other.Requires) &&
             Header == other.Header &&
             HeaderTools == other.HeaderTools &&
             ShowLogo == other.ShowLogo &&
@@ -58,6 +61,7 @@ namespace Boomack.Client.Model
             hashCode = hashCode * -1521134295 + ThemeVariation.GetHashCode();
             hashCode = hashCode * -1521134295 + EqualityComparer<string>.Default.GetHashCode(Style);
             hashCode = hashCode * -1521134295 + EqualityComparer<string>.Default.GetHashCode(Script);
+            hashCode = hashCode * -1521134295 + Requires.GetDeepHashCode();
             hashCode = hashCode * -1521134295 + Header.GetHashCode();
             hashCode = hashCode * -1521134295 + HeaderTools.GetHashCode();
             hashCode = hashCode * -1521134295 + ShowLogo.GetHashCode();
