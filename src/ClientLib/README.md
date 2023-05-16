@@ -15,4 +15,4 @@ The library is based on the `netstandard2.0` platform. Therefore, it is usable w
 Get Started
 -----------
 
-For the first steps read the [Introduction](https://docs.boomack.com/client/NBoomackClient/0.13.0/articles/intro.html) and the [Getting Started](https://docs.boomack.com/client/NBoomackClient/0.13.0/articles/get-started.html) from the library documentation.
+For the first steps read the [Introduction](https://docs.boomack.com/client/NBoomackClient/0.14.4/articles/intro.html) and the [Getting Started](https://docs.boomack.com/client/NBoomackClient/0.14.4/articles/get-started.html) from the library documentation.
