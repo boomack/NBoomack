@@ -9,7 +9,12 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "NBoomackTests", "NBoomackTe
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Examples", "Examples\Examples.csproj", "{AF29C2DD-3592-4B6E-9776-0749451917F6}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NBoomackClientTest", "NBoomackClientTest\NBoomackClientTest.csproj", "{0DC58D06-672A-48F6-95EF-8DF048563408}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "NBoomackClientTest", "NBoomackClientTest\NBoomackClientTest.csproj", "{0DC58D06-672A-48F6-95EF-8DF048563408}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Projektmappenelemente", "Projektmappenelemente", "{D8FDE10C-15AF-4B53-8183-B0E72B34B57D}"
+	ProjectSection(SolutionItems) = preProject
+		..\README.md = ..\README.md
+	EndProjectSection
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
