@@ -28,7 +28,8 @@ namespace Boomack.Client
             hashCode = hashCode * -1521134295 + dict.Count.GetHashCode();
             foreach (var kvp in dict)
             {
-                hashCode = hashCode * -1521134295 + kvp.GetHashCode();
+                hashCode = hashCode * -1521134295 + (kvp.Key?.GetHashCode() ?? 0);
+                hashCode = hashCode * -1521134295 + (kvp.Value?.GetHashCode() ?? 0);
             }
             return hashCode;
         }
@@ -40,7 +41,7 @@ namespace Boomack.Client
             hashCode = hashCode * -1521134295 + list.Count.GetHashCode();
             foreach (var item in list)
             {
-                hashCode = hashCode * -1521134295 + item?.GetHashCode() ?? 0;
+                hashCode = hashCode * -1521134295 + (item?.GetHashCode() ?? 0);
             }
             return hashCode;
         }
